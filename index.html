@@ -86,12 +86,24 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover td{background:var(--bluebg)}
 .cal .d.x{background:var(--bg);cursor:default}.cal .d.sel{outline:2px solid var(--brand);outline-offset:-2px}
 .cal .d .num{font-size:13px;color:var(--sub)}.cal .d.td .num{background:var(--brand);color:var(--brand-ink);border-radius:10px;padding:0 7px;font-weight:700}
 .cal .d.sun .num{color:var(--red)}
+.cal .d .dh{display:flex;align-items:center;gap:4px;height:18px;min-width:0;overflow:hidden}
+.cal .d .dh .num{flex:none;line-height:16px}
+.cal .d .absx{display:block;flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10px;line-height:15px;color:var(--sub)}
+.cal .d .abx{display:inline;white-space:nowrap}
+.cal .d .abx+.abx{margin-left:8px}
+.cal .d .abx::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gray);margin-right:4px;vertical-align:1px}
+.cal .d .abx.a0::before{background:var(--green)}.cal .d .abx.a1::before{background:var(--blue)}.cal .d .abx.a2::before{background:#c9a100}
+.cal .d .abx b{font-weight:600;color:var(--ink);cursor:pointer;border-radius:3px}
+.cal .d .abx b:hover,.cal .d .abx b:focus-visible{text-decoration:underline;outline:none}
+.cal .d .abx i{font-style:normal;color:var(--sub);font-weight:600;margin-left:2px}
+.cal .d .abx .nx{color:var(--sub);font-weight:700;margin-left:1px}
+.cal .d .abx small{font-size:9.5px;color:var(--sub);font-weight:600}
 .cal .d{--pd:4px;position:relative}
-.cal .bd{display:block;position:relative;z-index:1;height:9px;margin:15px calc(-1*var(--pd) - 1px) 0 calc(-1*var(--pd));background:var(--gray);color:#fff;font-size:11px;line-height:9px;font-weight:600;white-space:nowrap}
+.cal .bd{display:block;position:relative;z-index:1;height:5px;margin:14px calc(-1*var(--pd) - 1px) 0 calc(-1*var(--pd));background:var(--gray);color:#fff;font-size:10px;line-height:5px;font-weight:600;white-space:nowrap}
 .cal .bd.st{margin-left:0;border-radius:5px 0 0 5px}.cal .bd.en{margin-right:0;border-radius:0 5px 5px 0}.cal .bd.st.en{border-radius:5px}
 .cal .bd.over{background:var(--red)}.cal .bd.today{background:var(--orange)}.cal .bd.soon{background:#c9a100}.cal .bd.done{opacity:.5}
 .cal .bd.sp{visibility:hidden;cursor:default}
-.cal .bd .bt{position:absolute;left:0;bottom:100%;z-index:2;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;padding-right:4px;pointer-events:none;color:var(--ink,#1c2430);font-size:11px;line-height:13px;font-weight:600;height:13px}
+.cal .bd .bt{position:absolute;left:0;bottom:100%;z-index:2;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;padding-right:4px;pointer-events:none;color:var(--ink,#1c2430);font-size:11px;line-height:12px;font-weight:600;height:12px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}.sw{position:relative;cursor:pointer;margin:0}.sw input{position:absolute;opacity:0;width:0;height:0}.sw span{display:block;width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}.sw.auto span{width:auto;height:26px;border-radius:13px;padding:0 10px;line-height:22px;font-size:12px;color:var(--sub);background:var(--graybg)}.sw input:checked+span{box-shadow:0 0 0 3px var(--brand)}.sw input:focus-visible+span{outline:2px solid var(--brand);outline-offset:3px}
 .ev{display:block;font-size:12px;border-radius:4px;padding:1px 5px;margin-top:2px;background:var(--graybg);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-left:3px solid var(--gray)}
 .ev.over{background:var(--redbg);border-color:var(--red)}.ev.today{background:var(--orangebg);border-color:var(--orange)}.ev.soon{background:var(--amberbg);border-color:#c9a100}.ev.done{opacity:.5;text-decoration:line-through}
@@ -274,7 +286,7 @@ html,body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
   .cal .ev{font-size:0;height:5px;padding:0;margin-top:2px;border-radius:3px;border:0;background:var(--gray)}
   .cal .ev.over{background:var(--red)}.cal .ev.today{background:var(--orange)}.cal .ev.soon{background:#c9a100}
   .cal .d .muted{font-size:10px!important}
-  .cal .d{--pd:3px}.cal .bd{height:6px!important;margin-top:2px!important}.cal .bd .bt{display:none}
+  .cal .d{--pd:3px}.cal .bd{height:4px!important;margin-top:5px!important}.cal .bd .bt{display:none}
   .legend span:last-child{display:none}
   dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}
   dialog[open]{animation:sheet .22s ease-out}
@@ -371,11 +383,29 @@ table.wk .abs{display:inline-flex;margin:1px;padding:0 6px;font-size:12px}
 table.wk td{min-width:70px}
 .abs.multi{white-space:normal;flex-wrap:wrap}.abs .nms{display:inline}.abs .nm{cursor:pointer;border-radius:3px}.abs .nm:hover,.abs .nm:focus-visible{text-decoration:underline;outline:none}
 
-/* v5.5: 달력 칸 부재 표시 — 일반 일정보다 작게 */
-.cal .ab-line{display:flex;flex-wrap:wrap;gap:1px 2px;margin-top:2px}
-.cal .ev.abs{display:inline-block;max-width:100%;margin:0;font-size:10px;line-height:1.3;padding:0 3px;border-left-width:2px;border-radius:3px;font-weight:500}
-.cal .ev.abs.more{background:var(--graybg);color:var(--sub);border-color:var(--gray)}
-@media(max-width:820px){.cal .ab-line{gap:2px}.cal .ev.abs{font-size:0;width:8px;height:5px;padding:0;border:0;border-radius:3px}.cal .ev.abs.more{display:none}}
+/* v7: 달력 칸 — 얇은 띠지 · +N건 말풍선 · 날짜 옆 부재 */
+.cal .more{border:0;background:none;color:var(--sub);font-size:11px;line-height:16px;padding:0 4px;margin-top:2px;cursor:pointer;border-radius:4px;align-self:flex-start}
+.cal .more:hover,.cal .more:focus-visible{background:var(--bluebg);color:var(--brand);outline:none}
+.cal .d:has(.more[aria-expanded="true"]){background:var(--bluebg)}
+.more-pop{display:none}
+.caltip{position:fixed;z-index:9990;max-width:340px;min-width:140px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(10,25,40,.24);padding:6px 9px 7px;font-size:12px;line-height:1.45;pointer-events:none}
+.caltip::before{content:'';position:absolute;left:var(--ax,14px);top:-5px;width:9px;height:9px;background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.caltip.up::before{top:auto;bottom:-5px;transform:rotate(225deg)}
+.caltip .th{font-size:10.5px;color:var(--sub);font-weight:700;margin:1px 0 3px}
+.caltip .ti{display:flex;align-items:flex-start;gap:5px;white-space:nowrap}
+.caltip .ti+.ti{margin-top:2px}
+.caltip .ti i{flex:none;width:6px;height:6px;border-radius:50%;margin-top:5px;background:var(--gray)}
+.caltip .ti i.over{background:var(--red)}.caltip .ti i.today{background:var(--orange)}.caltip .ti i.soon{background:#c9a100}
+.caltip .ti b{font-weight:700;color:var(--brand);font-size:11.5px;min-width:36px}
+.caltip .ti span{overflow:hidden;text-overflow:ellipsis}
+.caltip .ti .ow{margin-left:auto;color:var(--sub);font-size:11px;padding-left:8px}
+@media(max-width:820px){
+  .cal .d .dh{gap:3px;height:15px}
+  .cal .d .abx{font-size:0;gap:0}
+  .cal .d .abx b,.cal .d .abx small,.cal .d .abx i,.cal .d .abx .nx{display:none}
+  .cal .d .abx::before{width:8px;height:5px;border-radius:3px}
+  .cal .d .absx{gap:3px}
+}
 .fold>summary{list-style:none;cursor:pointer;display:block}.fold>summary::-webkit-details-marker{display:none}
 .fold>summary h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 12px;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;background:var(--card)}
 .fold>summary h2::before{content:'▸';font-size:13px;transition:transform .15s}.fold[open]>summary h2::before{transform:rotate(90deg)}
@@ -474,6 +504,7 @@ label.f.chk input{width:18px;height:18px;margin:0;accent-color:var(--brand)}
       <div class="msg-log" id="mLog"></div>
       <form id="msgForm" autocomplete="off"><textarea id="mText" rows="2" maxlength="1000" placeholder="쪽지를 입력하세요 (Enter 전송 · Shift+Enter 줄바꿈)"></textarea><button class="btn primary">보내기</button></form></div></div></div></dialog>
 <div id="msgPop" aria-live="polite"></div>
+<div id="calTip" class="caltip" role="tooltip" hidden></div>
 <dialog id="dlg"></dialog>
 <dialog id="alarm"><div class="in"><h2>🔔 확인이 필요한 업무가 있습니다</h2><div id="alarmList"></div>
   <div class="foot"><button class="btn" data-act="alarmSnooze">10분 뒤 다시 알림</button><button class="btn primary" data-act="alarmOk">확인했습니다</button></div></div></dialog>
@@ -920,6 +951,60 @@ function absChip(a){
   const tm=a.part==='시간'?`<span class="tm">${esc(a.tStart||'시간')}</span>`:`<span class="tm all">${esc(a.part)}</span>`;
   return `<button class="abs ${absCls(a.kind)}" data-act="editAbs" data-id="${a.id}" title="${esc((a.note?a.note+' · ':'')+a.owner+' '+a.kind+' '+(a.part=='시간'?(a.tStart||'')+'~'+(a.tEnd||''):a.part)+(a.start!==a.end?' ('+a.start+'~'+a.end+')':''))}">${tm}<b>${esc(a.owner)}</b> ${esc(a.kind)}${a.part==='시간'&&a.tEnd?`~${esc(a.tEnd)}`:''}${when}</button>`;
 }
+/* ===== v7: 달력 — 날짜 옆 부재 · 직함 제외 · 유형 묶음 ===== */
+const TITLE_RE=/(팀장|부장|차장|과장|대리|주임|계장|실장|인턴|사원|주무관|선임|책임)$/;
+const bareName=n=>{const t=String(n||'').replace(/\s+/g,'');const b=t.replace(TITLE_RE,'');return b||t};
+const partTxt=a=>a.part==='시간'?((a.tStart||'')+'~'+(a.tEnd||'')):(a.part||'종일');
+function calAbs(ds){
+  const list=absencesOn(ds);if(!list.length)return{chips:'',full:''};
+  const kinds=ABS_KINDS.filter(k=>list.some(a=>a.kind===k)).concat([...new Set(list.map(a=>a.kind))].filter(k=>!ABS_KINDS.includes(k)));
+  const chips=[],full=[];
+  kinds.forEach(k=>{
+    const seen=new Set(),items=[];
+    list.filter(a=>a.kind===k).sort((x,y)=>ownerIdx(x.owner)-ownerIdx(y.owner)||String(x.owner).localeCompare(String(y.owner))).forEach(a=>{
+      const key=ownerKey(a.owner)||String(a.owner);if(seen.has(key))return;seen.add(key);items.push(a)});
+    if(!items.length)return;
+    const anyPart=items.some(a=>a.part&&a.part!=='종일'),samePart=items.every(a=>a.part===items[0].part);
+    const nm=items.slice(0,2).map(a=>{const p=(anyPart&&!samePart&&a.part!=='종일')?`<small>(${esc(partTxt(a))})</small>`:'';
+      return `<b role="button" tabindex="0" data-act="editAbs" data-id="${a.id}" title="${esc(a.owner+(a.part&&a.part!=='종일'?' · '+partTxt(a):''))} — 눌러서 수정">${esc(bareName(a.owner))}</b>${p}`}).join(',')+(items.length>2?`<span class="nx">+${items.length-2}</span>`:'');
+    const pt=(anyPart&&samePart)?`<small>(${esc(partTxt(items[0]))})</small>`:'';
+    chips.push(`<span class="abx ${absCls(k)}">${nm} <i>${esc(k)}</i>${pt}</span>`);
+    full.push(items.map(a=>bareName(a.owner)).join(',')+' '+k+(anyPart?`(${[...new Set(items.map(a=>a.part==='종일'?'':partTxt(a)).filter(Boolean))].join('·')})`:''));
+  });
+  return {chips:chips.join(''),full:esc(full.join(' / '))};
+}
+function calHead(ds,n){
+  const a=calAbs(ds);
+  return `<div class="dh"><span class="num">${n}</span>${holTag(ds)}${S.memos[ds]?'<span class="memo-dot" title="메모 있음">📝</span>':''}${a.chips?`<span class="absx" title="${a.full}">${a.chips}</span>`:''}</div>`;
+}
+function calMorePop(ds,ts){
+  const rest=ts.slice(3);
+  return `<button type="button" class="more" data-act="calMore" data-day="${ds}" aria-haspopup="true" aria-expanded="false" aria-label="${esc(fmtDate(ds)+' 숨은 일정 '+rest.length+'건 보기')}">+${rest.length}건</button><div class="more-pop" aria-hidden="true"><div class="th">${fmtDate(ds)} 숨은 일정 ${rest.length}건</div>${rest.map(t=>{const i=info(t);return `<div class="ti"><i class="${i.state}"></i><b>${t.time?esc(t.time):'종일'}</b><span>${esc(t.title)}</span>${t.owner?`<span class="ow">${esc(bareName(t.owner))}</span>`:''}</div>`}).join('')}</div>`;
+}
+let calTipT=0,calTipBtn=null,calTipAt=0;
+function calTipHide(){clearTimeout(calTipT);const t=$('#calTip');if(t)t.hidden=true;if(calTipBtn)calTipBtn.setAttribute('aria-expanded','false');calTipBtn=null}
+function calTipShow(btn){
+  clearTimeout(calTipT);
+  const pop=btn.parentElement&&btn.parentElement.querySelector('.more-pop');if(!pop)return;
+  const t=$('#calTip');if(!t)return;
+  t.innerHTML=pop.innerHTML;t.hidden=false;t.classList.remove('up');
+  const r=btn.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+  let left=Math.min(Math.max(8,r.left-6),innerWidth-w-8),top=r.bottom+7;
+  if(top+h>innerHeight-8){top=r.top-h-7;t.classList.add('up')}
+  if(top<8)top=8;
+  t.style.left=left+'px';t.style.top=top+'px';
+  t.style.setProperty('--ax',Math.max(8,Math.min(w-18,r.left+8-left))+'px');
+  btn.setAttribute('aria-expanded','true');calTipBtn=btn;calTipAt=Date.now();
+}
+function calTipToggle(btn){const t=$('#calTip');if(calTipBtn===btn&&t&&!t.hidden){if(Date.now()-calTipAt<700)return;calTipHide()}else calTipShow(btn)}
+const isMore=el=>(el&&el.closest)?el.closest('.more[data-act="calMore"]'):null;
+document.addEventListener('mouseover',e=>{const b=isMore(e.target);if(b){clearTimeout(calTipT);calTipShow(b)}});
+document.addEventListener('mouseout',e=>{const b=isMore(e.target);if(b){clearTimeout(calTipT);calTipT=setTimeout(calTipHide,140)}});
+document.addEventListener('focusin',e=>{const b=isMore(e.target);if(b)calTipShow(b)});
+document.addEventListener('focusout',e=>{const b=isMore(e.target);if(b){clearTimeout(calTipT);calTipT=setTimeout(calTipHide,140)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')calTipHide()});
+document.addEventListener('click',e=>{if(!isMore(e.target))calTipHide()});
+window.addEventListener('scroll',()=>calTipHide(),true);
 function absWarn(t){
   if(!t.owner||!t.due||t.status==='완료')return '';
   const on=absencesOn(t.due,t.owner)[0];
@@ -1036,8 +1121,8 @@ function viewCal(){
   for(let c=0;c<rows*7;c++){
     const n=c-first+1;if(n<1||n>days){h+='<div class="d x"></div>';continue}
     const ds=`${y}-${pad(m)}-${pad(n)}`,ts=map[ds]||[];
-    h+=`<div class="d ${ds===td?'td':''} ${ds===CAL.sel?'sel':''} ${c%7===0?'sun':''} ${closedOf(ds)?'closed':''}" data-act="pickDay" data-day="${ds}"><span class="num">${n}</span>${holTag(ds)}${S.memos[ds]?'<span class="memo-dot" title="메모 있음">📝</span>':''}<div class="ab-line">${(()=>{const G=absGroups(absencesOn(ds).sort(absSort));return G.slice(0,4).map(g=>{const a=g[0],nm=g.map(x=>x.owner).join(', '),tt=esc(nm+' '+a.kind+(a.part!=='종일'?' '+(a.part==='시간'?(a.tStart||'')+'~'+(a.tEnd||''):a.part):''));return `<span class="ev abs ${absCls(a.kind)}" ${g.length===1?`data-act="editAbs" data-id="${a.id}" `:''}title="${tt}">${esc(nm)} ${esc(a.kind)}</span>`}).join('')+(G.length>4?`<span class="ev abs more">+${G.length-4}</span>`:'')})()}</div>${bandsOf(ds,c,n)}
-      ${ts.slice(0,3).map(t=>`<span class="ev ${info(t).state}" data-act="edit" data-id="${t.id}" title="${esc((t.time||'종일')+' '+t.title)}">${t.time?`<b>${t.time}</b> `:''}${esc(t.title)}</span>`).join('')}${ts.length>3?`<span class="muted" style="font-size:12px">+${ts.length-3}건</span>`:''}</div>`;
+    h+=`<div class="d ${ds===td?'td':''} ${ds===CAL.sel?'sel':''} ${c%7===0?'sun':''} ${closedOf(ds)?'closed':''}" data-act="pickDay" data-day="${ds}">${calHead(ds,n)}${bandsOf(ds,c,n)}
+      ${ts.slice(0,3).map(t=>`<span class="ev ${info(t).state}" data-act="edit" data-id="${t.id}" title="${esc((t.time||'종일')+' '+t.title)}">${t.time?`<b>${t.time}</b> `:''}${esc(t.title)}</span>`).join('')}${ts.length>3?calMorePop(ds,ts):''}</div>`;
   }
   const dayTasks=S.tasks.filter(t=>onDay(t,CAL.sel)).sort(cmpDT);
   return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="btn sm" data-act="calMove" data-n="-1">◀</button><h2 style="margin:0">${y}년 ${m}월</h2><button class="btn sm" data-act="calMove" data-n="1">▶</button><button class="btn sm" data-act="calMove" data-n="0">오늘</button></div>
@@ -1580,6 +1665,7 @@ const actions={
   rmImg(id,b){EDIT.t.images=EDIT.t.images.filter(i=>i!==b.dataset.iid);EDIT.removed.push(b.dataset.iid);paintThumbs()},
   zoom(id,b){const w=window.open();if(w){w.document.write(`<title>캡처</title><img src="${b.src}" style="max-width:100%">`)}},
   pickDay(id,b){CAL.sel=b.dataset.day;render()},
+  calMore(id,b){calTipToggle(b)},
   calMove(id,b){const n=+b.dataset.n;if(n===0){CAL.month=todayS().slice(0,7);CAL.sel=todayS()}else{CAL.month=addMonths(CAL.month+'-01',n).slice(0,7)}render()},
   alarmBtn(id,b,e){e.stopPropagation();const m=$('#alarmMenu');paintAlarmMenu();m.hidden=!m.hidden},
   allowNotif(){$('#alarmMenu').hidden=true;reqNotif(true)},
