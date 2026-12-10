@@ -443,6 +443,13 @@ html,body{overflow-x:clip}
 .postit .note .au{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10.5px;color:rgba(40,32,10,.55);font-weight:600}
 .postit .note .au .x{margin-left:auto;border:0;background:none;color:rgba(40,32,10,.45);font-size:15px;line-height:1;padding:0 4px;cursor:pointer;border-radius:4px;min-height:0}
 .postit .note .au .x:hover{color:#b3261e;background:rgba(255,255,255,.55)}
+.postit .note .due{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:700;color:#0b4a70;background:rgba(255,255,255,.72);border:1px solid rgba(11,74,112,.18);border-radius:9px;padding:1px 7px;letter-spacing:-.1px}
+.postit .note .due.soon{color:#8a3b00;background:#ffe9d2;border-color:rgba(138,59,0,.22)}
+.postit .pi-due{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.postit .pi-due label{font-size:11.5px;color:#6b5b28;font-weight:700;white-space:nowrap}
+.postit .pi-due input[type=date]{flex:1;min-width:118px;min-height:0;padding:3px 6px;font-size:12px;border:1px solid #d9c37f;background:#fffdf0;border-radius:7px;color:#2b2517}
+.postit .pi-due span{font-size:10.5px;color:#8a7a45;white-space:nowrap}
+.postit .pi-chk.off{opacity:.55}
 .postit form{margin-top:4px}
 .postit textarea{width:100%;border:1px dashed #d9c37f;background:#fffdf0;border-radius:8px;padding:7px 8px;font-size:13px;min-height:52px;resize:vertical;color:#2b2517;box-shadow:none}
 .postit textarea:focus{outline:0;border-style:solid;border-color:#c9a94f;box-shadow:0 0 0 3px rgba(201,169,79,.18)}
@@ -574,7 +581,7 @@ function paintSync(){const b=$('#btnSync');if(!b)return;
   b.classList.toggle('bad',['offline','login','conflict'].includes(sbState));
   b.title=sbMsg||({off:'로그인하면 여러 PC에서 같은 데이터를 쓰고, 브라우저 데이터를 지워도 복구됩니다',ok:'서버와 동기화되어 있습니다',offline:'인터넷 연결이 없어 이 PC에만 저장 중입니다. 연결되면 자동으로 올립니다',login:'로그인이 만료되었습니다. 다시 로그인하세요',conflict:'서버와 이 PC의 데이터가 서로 다릅니다. 눌러서 해결하세요'}[sbState]||'클라우드 동기화')}
 function sbSetSess(j,email){SB={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:(j.user&&j.user.id)||(SB&&SB.uid)||'',email:email||(j.user&&j.user.email)||(SB&&SB.email)||''};store.set(SB_SESS,JSON.stringify(SB))}
-function sbLogout(){msgReset();SB=null;store.set(SB_SESS,'');clearTimeout(sbTimer);teamLoaded=false;setSb('off')}
+function sbLogout(){msgReset();SB=null;store.set(SB_SESS,'');clearTimeout(sbTimer);teamLoaded=false;setSb('off');clearTimeout(tnTimer);TN.ready=false;TN.absent=false;TN.list=[];renderPostit()}
 async function sbToken(){
   if(!SB)throw new Error('login');
   if(SB.exp-Date.now()<60000){
@@ -616,7 +623,7 @@ async function teamLoad(){
   if(!me){S.team=null;return}                               // 프로필이 없으면 개인 모드
   S.team={me,list:rows};
   S.settings.owners=mergeOwners([me.display_name,...rows.filter(x=>x.user_id!==me.user_id).map(x=>x.display_name)],S.settings.extraOwners);
-  save();render();msgStart()}
+  save();render();msgStart();tnLoad()}
 function teamKeep(c,x,why){S.conflicts=(S.conflicts||[]).slice(-29);S.conflicts.push({at:new Date().toISOString(),table:c.table,why,data:x})}
 async function teamSyncOne(c,notes){
   const m=tmeta(c.k),eq=(a,b)=>!!a&&!!b&&Date.parse(a)===Date.parse(b),enc=encodeURIComponent;
@@ -762,6 +769,57 @@ async function sbLoginSubmit(f){
   await sbRun(()=>sbPullFn(true))}
 setInterval(()=>{if(SB&&!document.hidden&&sbState!=='conflict'&&sbState!=='login'&&!sbBusy)sbRun(S.dirty?sbPushFn:()=>sbPullFn(false))},60000);
 window.addEventListener('online',()=>{if(SB&&sbState!=='login')sbRun(S.dirty?sbPushFn:()=>sbPullFn(false))});
+
+/* ───────── 팀 공유 포스트잇 (team_notes 표 · 기한 날 18:00 KST 자동 만료) ─────────
+   · 팀 공유 메모만 서버에 1건=1줄로 저장해 로그인한 팀원 모두에게 보입니다.
+   · 기한이 지난 메모는 화면에서 즉시 빠지고, 로그인한 팀원이 열 때 서버에서도 정리합니다(권한 없으면 조용히 넘어감).
+   · 표가 아직 없으면(404) 화면에 준비 안내만 보이고 아무 것도 깨지지 않습니다. */
+const TN={ready:false,absent:false,busy:false,list:[],err:''};
+let tnTimer=null;
+const tnExp=due=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(due||'');return m?new Date(`${m[1]}-${m[2]}-${m[3]}T18:00:00+09:00`).toISOString():null};
+const tnExpTs=row=>Date.parse(row&&(row.expires_at||(row.data&&tnExp(row.data.due))))||0;
+const tnModel=row=>({id:row.id,scope:'team',text:(row.data&&row.data.text)||'',author:(row.data&&row.data.author)||'',at:(row.data&&row.data.at)||'',due:(row.data&&row.data.due)||'',exp:row.expires_at||tnExp(row.data&&row.data.due)||'',mine:!!(SB&&row.author_id===SB.uid),mineRow:!!row.author_id});
+async function tnLoad(){
+  if(!SB||!isTeam()){TN.ready=false;TN.list=[];renderPostit();return}
+  if(TN.busy)return;TN.busy=true;
+  try{
+    const r=await sbFetch('/rest/v1/team_notes?select=id,data,author_id,expires_at,created_at&order=created_at.asc&limit=300');
+    if(r.status===404){TN.absent=true;TN.ready=false;TN.err='';TN.list=[];renderPostit();return}
+    if(!r.ok)throw new Error('http'+r.status);
+    const rows=await r.json(),now=Date.now(),live=rows.filter(x=>tnExpTs(x)>now),dead=rows.filter(x=>tnExpTs(x)<=now);
+    TN.absent=false;TN.ready=true;TN.err='';TN.list=live.map(tnModel).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+    tnSchedule();renderPostit();
+    for(const x of dead){try{await sbFetch(`/rest/v1/team_notes?id=eq.${encodeURIComponent(x.id)}`,{method:'DELETE',headers:{Prefer:'return=minimal'}})}catch(e){}}
+  }catch(e){TN.err='팀 공유 메모를 불러오지 못했습니다. 연결을 확인하면 다시 시도합니다.';renderPostit()}
+  finally{TN.busy=false}
+}
+async function tnAdd(text,due,author){
+  const exp=tnExp(due);
+  try{
+    const r=await sbFetch('/rest/v1/team_notes',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({id:uid(),data:{text,author,at:noteTime(),due},expires_at:exp})});
+    if(!r.ok)throw new Error('http'+r.status);
+    const row=(await r.json())[0];
+    if(row&&!TN.list.some(x=>x.id===row.id))TN.list=TN.list.concat([tnModel(row)]);
+    TN.ready=true;TN.absent=false;tnSchedule();renderPostit();
+    toast(`팀에 공유했습니다 · ${dueLabel(due)} 18:00에 자동으로 사라집니다`);return true;
+  }catch(e){toast('팀 공유 메모를 올리지 못했습니다'+(e&&e.message&&e.message.startsWith('http')?' ('+e.message+')':'')+'. 입력한 내용은 그대로 남아 있습니다','err');return false}
+}
+async function tnDel(id){
+  try{
+    const r=await sbFetch(`/rest/v1/team_notes?id=eq.${encodeURIComponent(id)}`,{method:'DELETE',headers:{Prefer:'return=minimal'}});
+    if(!r.ok)throw new Error('http'+r.status);
+    TN.list=TN.list.filter(x=>x.id!==id);tnSchedule();renderPostit();toast('팀 공유 메모를 뗐습니다');
+  }catch(e){toast('팀 공유 메모를 떼지 못했습니다','err')}
+}
+/* 기한(18:00) 시각에 맞춰 화면에서 바로 빼고 서버 정리까지 이어지는 타이머 */
+function tnSchedule(){
+  clearTimeout(tnTimer);
+  const exps=TN.list.map(x=>Date.parse(x.exp||'')).filter(n=>isFinite(n));
+  if(!exps.length)return;
+  const ms=Math.min(...exps)-Date.now()+1000;
+  if(ms>2147483000)return;   // 너무 먼 기한은 다음 불러오기에 맡김
+  tnTimer=setTimeout(()=>{TN.list=TN.list.filter(x=>Date.parse(x.exp||'')>Date.now());tnSchedule();renderPostit();if(SB&&isTeam())tnLoad()},Math.max(1000,ms));
+}
 
 
 /* 이미지(캡처) 저장: IndexedDB */
@@ -1492,6 +1550,7 @@ function tick(){
     if(now>=fire&&now<new Date(+at+3600000)&&!S.fired[key]){S.fired[key]=Date.now();changed=true;
       fireAlarm(`곧 시작: ${t.title}`,[`${fmtDate(t.due)} ${t.time}`,t.owner?`담당: ${t.owner}`:''].filter(Boolean),key)}});
   const cut=Date.now()-30*864e5;Object.keys(S.fired).forEach(k=>{if(S.fired[k]<cut){delete S.fired[k];changed=true}});
+  if(TN.list.some(x=>Date.parse(x.exp||'')<=Date.now())){TN.list=TN.list.filter(x=>Date.parse(x.exp||'')>Date.now());tnSchedule();renderPostit()}
   if(changed)save();
   if(todayS()!==lastDay){lastDay=todayS();render()}
 }
@@ -1540,32 +1599,57 @@ function openCheck(id){
 
 /* ───────── 오른쪽 포스트잇 (이 PC에 저장 · app_state 동기화 대상 아님) ───────── */
 const NOTE_MAX=90,NOTE_CAP=60;
-let PI={draft:'',share:false};
+let PI={draft:'',share:false,due:''};
 const notesOf=()=>Array.isArray(S.notes)?S.notes:[];
 function noteTime(){const n=new Date();return `${pad(n.getMonth()+1)}-${pad(n.getDate())} ${pad(n.getHours())}:${pad(n.getMinutes())}`}
-function noteCard(n){
-  return `<div class="note ${n.scope==='team'?'team':'me'}"><div class="tx">${esc(n.text)}</div>`+
-    `<div class="au"><span>${esc(n.author||'')}</span><span>${esc(n.at||'')}</span>`+
-    `<button type="button" class="x" data-act="noteDel" data-id="${esc(n.id)}" title="메모 떼기" aria-label="메모 떼기">×</button></div></div>`;
+function notesMig(){const l=notesOf();if(!l.some(n=>n.scope==='team'))return;S.notes=l.map(n=>n.scope==='team'?Object.assign({},n,{scope:'me'}):n);save()}
+const dueLabel=d=>d===todayS()?'오늘':dayDiff(d,todayS())===1?'내일':`${+String(d).slice(5,7)}.${+String(d).slice(8,10)}`;
+function noteDue(n){
+  if(n.scope!=='team'||!n.due)return '';
+  return `<div class="due${dayDiff(n.due,todayS())<=0?' soon':''}">~${dueLabel(n.due)} 18:00까지</div>`;
 }
+function noteCard(n){
+  const canDel=n.scope!=='team'||n.mine;
+  const del=canDel?`<button type="button" class="x" data-act="noteDel" data-id="${esc(n.id)}" title="메모 떼기" aria-label="메모 떼기">×</button>`:'';
+  return `<div class="note ${n.scope==='team'?'team':'me'}"><div class="tx">${esc(n.text)}</div>`+noteDue(n)+
+    `<div class="au"><span>${esc(n.author||'')}</span><span>${esc(n.at||'')}</span>${del}</div></div>`;
+}
+const tnLiveList=()=>TN.list.filter(x=>Date.parse(x.exp||'')>Date.now());
 function renderPostit(){
   const el=$('#postit');if(!el)return;
-  const list=notesOf(),team=list.filter(n=>n.scope==='team'),mine=list.filter(n=>n.scope!=='team');
+  const mine=notesOf(),on=!!(SB&&isTeam()),team=on?tnLiveList():[];
   const col=!!(S.pi&&S.pi.collapsed);
+  let teamBody;
+  if(!SB)teamBody='<div class="pi-empty">로그인하면 팀원과 나눠 쓰는 공유 메모가 여기에 보입니다.</div>';
+  else if(!isTeam())teamBody='<div class="pi-empty">팀 프로필이 없는 계정이라 팀 공유를 쓸 수 없습니다. 관리자에게 문의하세요.</div>';
+  else if(TN.absent)teamBody='<div class="pi-empty">팀 공유 저장소가 서버에 아직 없습니다. 관리자가 SQL을 한 번 실행하면 켜집니다.</div>';
+  else if(!TN.ready)teamBody=`<div class="pi-empty">${TN.err||'팀 공유 메모를 불러오는 중…'}</div>`;
+  else teamBody=team.map(noteCard).join('')||'<div class="pi-empty">팀 공유 메모가 없습니다.</div>';
   el.className='postit'+(col?' collapsed':'');
   el.innerHTML=`<div class="pi-head"><b>📌 포스트잇</b><span class="pi-sub">팀 ${team.length} · 내 ${mine.length}</span><button type="button" class="pi-toggle" data-act="piToggle" aria-expanded="${col?'false':'true'}">${col?'펼치기':'접기'}</button></div>`+
-  `<div class="pi-body"><div class="pi-sec"><h5>팀 공유 <span class="n">${team.length}</span></h5>${team.map(noteCard).join('')||'<div class="pi-empty">팀 공유 메모가 없습니다.</div>'}</div>`+
+  `<div class="pi-body"><div class="pi-sec"><h5>팀 공유 <span class="n">${team.length}</span></h5>${teamBody}</div>`+
   `<div class="pi-sec"><h5>내 메모 <span class="n">${mine.length}</span></h5>${mine.map(noteCard).join('')||'<div class="pi-empty">메모가 없습니다.</div>'}</div>`+
   `<form id="noteForm" autocomplete="off"><textarea id="noteText" name="text" rows="2" maxlength="${NOTE_MAX}" placeholder="메모를 적어 붙이기">${esc(PI.draft)}</textarea>`+
-  `<div class="pi-row"><label class="pi-chk"><input type="checkbox" id="noteShare" name="share" ${PI.share?'checked':''}> 팀 공유</label><button class="btn sm primary" type="submit">붙이기</button></div>`+
-  `<div class="pi-hint">이 PC에만 저장됩니다. 팀 공유 메모도 팀원 화면에 자동으로 가지 않습니다(팀원에게는 쪽지 사용).</div></form></div>`;
+  `<div class="pi-row"><label class="pi-chk${on?'':' off'}"><input type="checkbox" id="noteShare" name="share" ${PI.share&&on?'checked':''} ${on?'':'disabled'}> 팀 공유</label><button class="btn sm primary" type="submit">붙이기</button></div>`+
+  `<div class="pi-due" id="noteDueWrap" ${PI.share&&on?'':'hidden'}><label for="noteDue">기한</label><input type="date" id="noteDue" name="due" value="${esc(PI.due||todayS())}" min="${todayS()}"><span>그날 18:00에 자동 삭제</span></div>`+
+  `<div class="pi-hint">팀 공유 메모는 로그인한 팀원 화면에도 함께 보이고, 기한 날 18:00(한국시간)이 지나면 자동으로 사라집니다. 내 메모는 이 PC에만 저장됩니다.</div></form></div>`;
 }
-function addNote(text,share){
+async function addNote(text,share,due){
   const t=String(text||'').replace(/^\s+|\s+$/g,'').slice(0,NOTE_MAX);
-  if(!t){toast('메모 내용을 입력하세요','err');return}
-  if(notesOf().length>=NOTE_CAP){toast('포스트잇이 너무 많습니다. 오래된 메모를 먼저 떼어 주세요','err');return}
-  S.notes=notesOf().concat([{id:uid(),scope:share?'team':'me',text:t,at:noteTime(),author:self()||'나'}]);
-  PI.draft='';save();renderPostit();toast('포스트잇을 붙였습니다')
+  if(!t){toast('메모 내용을 입력하세요','err');return false}
+  if(notesOf().length+TN.list.length>=NOTE_CAP){toast('포스트잇이 너무 많습니다. 오래된 메모를 먼저 떼어 주세요','err');return false}
+  if(share){
+    if(!SB||!isTeam()){toast('팀 공유는 팀 계정으로 로그인한 뒤에 쓸 수 있습니다','err');return false}
+    if(TN.absent){toast('팀 공유 저장소가 서버에 없어 올리지 못했습니다. 관리자에게 문의하세요','err');return false}
+    const d=/^\d{4}-\d{2}-\d{2}$/.test(due||'')?due:todayS();
+    if(d<todayS()){toast('기한은 오늘 이후 날짜로 정해 주세요','err');return false}
+    const ta=$('#noteText');PI.draft='';PI.due=d;if(ta)ta.value='';
+    const ok=await tnAdd(t,d,self()||(S.team&&S.team.me.display_name)||'나');
+    if(!ok){PI.draft=t;if(ta)ta.value=t;renderPostit();return ok}
+    PI.due='';return ok;
+  }
+  S.notes=notesOf().concat([{id:uid(),scope:'me',text:t,at:noteTime(),author:self()||'나'}]);
+  PI.draft='';save();renderPostit();toast('포스트잇을 붙였습니다');return true;
 }
 
 /* ───────── 본부 제출 관리 ───────── */
@@ -1722,7 +1806,7 @@ const actions={
   ocrParse(){const t=($('#ocrTxt')?.value||IMP.ocrText||'').trim();if(!t){toast('인식한 글자가 없습니다','err');return}
     IMP.ocrText=t;parseInto(t,'캡처 글자 인식')},
   ocrClear(){IMP.ocrText=null;IMP.ocrConf=0;IMP.ocrState='';render()},
-  noteDel(id){S.notes=notesOf().filter(n=>n.id!==id);save();renderPostit();toast('포스트잇을 뗐습니다')},
+  noteDel(id){if(TN.list.some(n=>n.id===id)){tnDel(id);return}S.notes=notesOf().filter(n=>n.id!==id);save();renderPostit();toast('포스트잇을 뗐습니다')},
   piToggle(){S.pi=Object.assign({},S.pi,{collapsed:!(S.pi&&S.pi.collapsed)});save();renderPostit()},
   subNew(){openEdit(null,{sub:true,subst:'미제출',type:'공문·보고 기한',due:addDays(todayS(),7)})},
   subImport(){const list=S.tasks.filter(t=>t.type==='공문·보고 기한'&&t.sub!==true&&t.status!=='완료');
@@ -1746,7 +1830,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',async e=>{
   const f=e.target;e.preventDefault();
   if(f.id==='quick'){const d=new FormData(f);S.tasks.push(newTask({title:d.get('title').trim(),owner:d.get('owner')||(isTeam()&&!isLead()?self():''),due:d.get('due'),time:d.get('time')||'',type:d.get('type'),lastCheck:todayS()}));save();render();toast('추가했습니다');$('#quick input[name=title]')?.focus()}
-  else if(f.id==='noteForm'){const d=new FormData(f);PI.draft=String(d.get('text')!=null?d.get('text'):(($('#noteText')||{}).value||''));addNote(PI.draft,!!d.get('share'));if($('#noteText'))$('#noteText').focus()}
+  else if(f.id==='noteForm'){const d=new FormData(f);PI.draft=String(d.get('text')!=null?d.get('text'):(($('#noteText')||{}).value||''));await addNote(PI.draft,!!d.get('share'),String(d.get('due')||''));if($('#noteText'))$('#noteText').focus()}
   else if(f.id==='editForm'){const d=Object.fromEntries(new FormData(f)),t=EDIT.t;
     if(d.start&&!d.due){toast('시작일을 넣었다면 종료일(기한)도 넣어 주세요','err');return}
     if(d.start&&d.due&&d.start>d.due){toast('시작일이 종료일보다 늦습니다','err');return}
@@ -1789,7 +1873,7 @@ document.addEventListener('change',e=>{const sl=e.target;
   const t=e.target;
   if(t.id==='fo'){FLT.owner=t.value;render()}if(t.id==='ft'){FLT.type=t.value;render()}if(t.id==='fs'){FLT.status=t.value;render()}
   if(t.id==='so'){SUBFLT.owner=t.value;render()}if(t.id==='ss'){SUBFLT.status=t.value;render()}
-  if(t.id==='noteShare'){PI.share=t.checked}
+  if(t.id==='noteShare'){PI.share=t.checked;const w=$('#noteDueWrap');if(w){w.hidden=!t.checked;const di=$('#noteDue');if(di&&t.checked&&!di.value)di.value=todayS()}}
   if(t.dataset&&t.dataset.subst&&SUB_ST.includes(t.value)){const task=S.tasks.find(x=>x.id===t.dataset.subst);
     if(task){task.sub=true;task.subst=t.value;task.log.push({d:todayS(),text:`제출 상태 ${t.value}`});save();render();toast(`제출 상태를 '${t.value}'로 바꿨습니다`)}}
   if(t.id==='cPast'){IMP.hidePast=t.checked;paintCandidates()}if(t.id==='cRes'){IMP.inclResult=t.checked;paintCandidates()}
@@ -2023,13 +2107,15 @@ async function msgDelete(id){
 document.addEventListener('submit',e=>{if(e.target.id==='msgForm'){e.preventDefault();e.stopImmediatePropagation();msgSend()}},true);
 document.addEventListener('keydown',e=>{if(e.target.id==='mText'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();e.stopImmediatePropagation();msgSend()}},true);
 setInterval(()=>{if(SB&&isTeam())msgPoll()},10000);
+setInterval(()=>{if(SB&&isTeam()&&!document.hidden&&!TN.busy)tnLoad()},60000);
 (async()=>{
   applyTheme();await idb.open();
+  notesMig();
   render();flash();save();
   tick();setInterval(tick,20000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render();if(SB&&!sbBusy&&sbState!=='conflict'&&sbState!=='login')sbRun(S.dirty?sbPushFn:()=>sbPullFn(false))}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render();if(SB&&!sbBusy&&sbState!=='conflict'&&sbState!=='login')sbRun(S.dirty?sbPushFn:()=>sbPullFn(false));if(SB&&isTeam()&&!TN.busy)tnLoad()}});
   if(SB)sbRun(()=>sbPullFn(false));
-  window.__tt={get S(){return S},sbRun,sbPullFn,sbPushFn,get SB(){return SB},get sbState(){return sbState},render,analyze,hwpxBlocks,tick,fireAlarm,info,buckets,get IMP(){return IMP},get MSG(){return MSG},msgPoll,msgBadge,isTeam};
+  window.__tt={get S(){return S},sbRun,sbPullFn,sbPushFn,get SB(){return SB},get sbState(){return sbState},render,analyze,hwpxBlocks,tick,fireAlarm,info,buckets,get IMP(){return IMP},get MSG(){return MSG},get TN(){return TN},msgPoll,msgBadge,isTeam,tnLoad,tnExp};
 })();
 })();
 
