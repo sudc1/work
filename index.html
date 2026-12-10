@@ -1057,12 +1057,12 @@ function calTipShow(btn){
 function calTipToggle(btn){const t=$('#calTip');if(calTipBtn===btn&&t&&!t.hidden){if(Date.now()-calTipAt<700)return;calTipHide()}else calTipShow(btn)}
 const isMore=el=>(el&&el.closest)?el.closest('.more[data-act="calMore"]'):null;
 document.addEventListener('mouseover',e=>{const b=isMore(e.target);if(b){clearTimeout(calTipT);calTipShow(b)}});
-document.addEventListener('mouseout',e=>{const b=isMore(e.target);if(b){clearTimeout(calTipT);calTipT=setTimeout(calTipHide,140)}});
+document.addEventListener('mouseout',e=>{if(!matchMedia('(hover:hover)').matches)return;const bt=isMore(e.target);if(bt){clearTimeout(calTipT);calTipT=setTimeout(calTipHide,140)}});
 document.addEventListener('focusin',e=>{const b=isMore(e.target);if(b)calTipShow(b)});
 document.addEventListener('focusout',e=>{const b=isMore(e.target);if(b){clearTimeout(calTipT);calTipT=setTimeout(calTipHide,140)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')calTipHide()});
 document.addEventListener('click',e=>{if(!isMore(e.target))calTipHide()});
-window.addEventListener('scroll',()=>calTipHide(),true);
+window.addEventListener('scroll',()=>{const t=$('#calTip');if(!calTipBtn||!t||t.hidden)return;const r=calTipBtn.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)calTipHide();else calTipShow(calTipBtn)},true);
 function absWarn(t){
   if(!t.owner||!t.due||t.status==='완료')return '';
   const on=absencesOn(t.due,t.owner)[0];
