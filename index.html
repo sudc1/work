@@ -778,7 +778,7 @@ const TN={ready:false,absent:false,busy:false,list:[],err:''};
 let tnTimer=null;
 const tnExp=due=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(due||'');return m?new Date(`${m[1]}-${m[2]}-${m[3]}T18:00:00+09:00`).toISOString():null};
 const tnExpTs=row=>Date.parse(row&&(row.expires_at||(row.data&&tnExp(row.data.due))))||0;
-const tnModel=row=>({id:row.id,scope:'team',text:(row.data&&row.data.text)||'',author:(row.data&&row.data.author)||'',at:(row.data&&row.data.at)||'',due:(row.data&&row.data.due)||'',exp:row.expires_at||tnExp(row.data&&row.data.due)||'',mine:!!(SB&&row.author_id===SB.uid),mineRow:!!row.author_id});
+const tnModel=row=>({id:row.id,scope:'team',text:(row.data&&row.data.text)||'',author:(row.data&&row.data.author)||'',at:(row.data&&row.data.at)||'',due:(row.data&&row.data.due)||'',exp:row.expires_at||tnExp(row.data&&row.data.due)||'',mine:!!(SB&&row.author_id===SB.uid)});
 async function tnLoad(){
   if(!SB||!isTeam()){TN.ready=false;TN.list=[];renderPostit();return}
   if(TN.busy)return;TN.busy=true;
@@ -1637,7 +1637,7 @@ function renderPostit(){
 async function addNote(text,share,due){
   const t=String(text||'').replace(/^\s+|\s+$/g,'').slice(0,NOTE_MAX);
   if(!t){toast('메모 내용을 입력하세요','err');return false}
-  if(notesOf().length+TN.list.length>=NOTE_CAP){toast('포스트잇이 너무 많습니다. 오래된 메모를 먼저 떼어 주세요','err');return false}
+  if(notesOf().length+TN.list.filter(x=>x.mine).length>=NOTE_CAP){toast('포스트잇이 너무 많습니다. 오래된 메모를 먼저 떼어 주세요','err');return false}
   if(share){
     if(!SB||!isTeam()){toast('팀 공유는 팀 계정으로 로그인한 뒤에 쓸 수 있습니다','err');return false}
     if(TN.absent){toast('팀 공유 저장소가 서버에 없어 올리지 못했습니다. 관리자에게 문의하세요','err');return false}
