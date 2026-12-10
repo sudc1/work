@@ -777,6 +777,7 @@ window.addEventListener('online',()=>{if(SB&&sbState!=='login')sbRun(S.dirty?sbP
 const TN={ready:false,absent:false,busy:false,list:[],err:''};
 let tnTimer=null;
 const tnExp=due=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(due||'');return m?new Date(`${m[1]}-${m[2]}-${m[3]}T18:00:00+09:00`).toISOString():null};
+const tnTodayMin=()=>new Date().getHours()>=18?addDays(todayS(),1):todayS();   // 18시가 지났으면 오늘은 기한으로 쓸 수 없다
 const tnExpTs=row=>Date.parse(row&&(row.expires_at||(row.data&&tnExp(row.data.due))))||0;
 const tnModel=row=>({id:row.id,scope:'team',text:(row.data&&row.data.text)||'',author:(row.data&&row.data.author)||'',at:(row.data&&row.data.at)||'',due:(row.data&&row.data.due)||'',exp:row.expires_at||tnExp(row.data&&row.data.due)||'',mine:!!(SB&&row.author_id===SB.uid)});
 async function tnLoad(){
@@ -1631,7 +1632,7 @@ function renderPostit(){
   `<div class="pi-sec"><h5>내 메모 <span class="n">${mine.length}</span></h5>${mine.map(noteCard).join('')||'<div class="pi-empty">메모가 없습니다.</div>'}</div>`+
   `<form id="noteForm" autocomplete="off"><textarea id="noteText" name="text" rows="2" maxlength="${NOTE_MAX}" placeholder="메모를 적어 붙이기">${esc(PI.draft)}</textarea>`+
   `<div class="pi-row"><label class="pi-chk${on?'':' off'}"><input type="checkbox" id="noteShare" name="share" ${PI.share&&on?'checked':''} ${on?'':'disabled'}> 팀 공유</label><button class="btn sm primary" type="submit">붙이기</button></div>`+
-  `<div class="pi-due" id="noteDueWrap" ${PI.share&&on?'':'hidden'}><label for="noteDue">기한</label><input type="date" id="noteDue" name="due" value="${esc(PI.due||todayS())}" min="${todayS()}"><span>그날 18:00에 자동 삭제</span></div>`+
+  `<div class="pi-due" id="noteDueWrap" ${PI.share&&on?'':'hidden'}><label for="noteDue">기한</label><input type="date" id="noteDue" name="due" value="${esc(PI.due||tnTodayMin())}" min="${tnTodayMin()}"><span>그날 18:00에 자동 삭제</span></div>`+
   `<div class="pi-hint">팀 공유 메모는 로그인한 팀원 화면에도 함께 보이고, 기한 날 18:00(한국시간)이 지나면 자동으로 사라집니다. 내 메모는 이 PC에만 저장됩니다.</div></form></div>`;
 }
 async function addNote(text,share,due){
@@ -1641,8 +1642,8 @@ async function addNote(text,share,due){
   if(share){
     if(!SB||!isTeam()){toast('팀 공유는 팀 계정으로 로그인한 뒤에 쓸 수 있습니다','err');return false}
     if(TN.absent){toast('팀 공유 저장소가 서버에 없어 올리지 못했습니다. 관리자에게 문의하세요','err');return false}
-    const d=/^\d{4}-\d{2}-\d{2}$/.test(due||'')?due:todayS();
-    if(d<todayS()){toast('기한은 오늘 이후 날짜로 정해 주세요','err');return false}
+    const d=/^\d{4}-\d{2}-\d{2}$/.test(due||'')?due:tnTodayMin(),minD=tnTodayMin();
+    if(d<minD){toast(d===todayS()?'오늘 18시가 지나 오늘은 기한으로 쓸 수 없습니다. 내일 이후로 정해 주세요':'기한은 오늘 이후 날짜로 정해 주세요','err');return false}
     const ta=$('#noteText');PI.draft='';PI.due=d;if(ta)ta.value='';
     const ok=await tnAdd(t,d,self()||(S.team&&S.team.me.display_name)||'나');
     if(!ok){PI.draft=t;if(ta)ta.value=t;renderPostit();return ok}
@@ -1873,7 +1874,7 @@ document.addEventListener('change',e=>{const sl=e.target;
   const t=e.target;
   if(t.id==='fo'){FLT.owner=t.value;render()}if(t.id==='ft'){FLT.type=t.value;render()}if(t.id==='fs'){FLT.status=t.value;render()}
   if(t.id==='so'){SUBFLT.owner=t.value;render()}if(t.id==='ss'){SUBFLT.status=t.value;render()}
-  if(t.id==='noteShare'){PI.share=t.checked;const w=$('#noteDueWrap');if(w){w.hidden=!t.checked;const di=$('#noteDue');if(di&&t.checked&&!di.value)di.value=todayS()}}
+  if(t.id==='noteShare'){PI.share=t.checked;const w=$('#noteDueWrap');if(w){w.hidden=!t.checked;const di=$('#noteDue');if(di&&t.checked&&!di.value)di.value=tnTodayMin()}}
   if(t.dataset&&t.dataset.subst&&SUB_ST.includes(t.value)){const task=S.tasks.find(x=>x.id===t.dataset.subst);
     if(task){task.sub=true;task.subst=t.value;task.log.push({d:todayS(),text:`제출 상태 ${t.value}`});save();render();toast(`제출 상태를 '${t.value}'로 바꿨습니다`)}}
   if(t.id==='cPast'){IMP.hidePast=t.checked;paintCandidates()}if(t.id==='cRes'){IMP.inclResult=t.checked;paintCandidates()}
@@ -2115,7 +2116,7 @@ setInterval(()=>{if(SB&&isTeam()&&!document.hidden&&!TN.busy)tnLoad()},60000);
   tick();setInterval(tick,20000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render();if(SB&&!sbBusy&&sbState!=='conflict'&&sbState!=='login')sbRun(S.dirty?sbPushFn:()=>sbPullFn(false));if(SB&&isTeam()&&!TN.busy)tnLoad()}});
   if(SB)sbRun(()=>sbPullFn(false));
-  window.__tt={get S(){return S},sbRun,sbPullFn,sbPushFn,get SB(){return SB},get sbState(){return sbState},render,analyze,hwpxBlocks,tick,fireAlarm,info,buckets,get IMP(){return IMP},get MSG(){return MSG},get TN(){return TN},msgPoll,msgBadge,isTeam,tnLoad,tnExp};
+  window.__tt={get S(){return S},sbRun,sbPullFn,sbPushFn,get SB(){return SB},get sbState(){return sbState},render,analyze,hwpxBlocks,tick,fireAlarm,info,buckets,get IMP(){return IMP},get MSG(){return MSG},get TN(){return TN},msgPoll,msgBadge,isTeam,tnLoad,tnExp,tnTodayMin};
 })();
 })();
 
