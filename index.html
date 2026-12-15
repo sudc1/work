@@ -520,6 +520,26 @@ html,body{overflow-x:clip}
 label.f.chk{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--ink)}
 label.f.chk input{width:18px;height:18px;margin:0;accent-color:var(--brand)}
 @media(max-width:820px){.stsel{min-height:0;padding:4px 7px;font-size:13px}}
+/* ── 업무 색: 고른 색을 카드·목록·달력에 표시한다 (기한 상태 색보다 우선) ── */
+.cdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tc);margin-right:7px;vertical-align:1px;box-shadow:0 0 0 1px rgba(20,30,50,.18)}
+.card.hasc{border-left-color:var(--tc)}
+.mini.hasc{border-left-color:var(--tc)}
+.tl.hasc{border-left-color:var(--tc)}
+.cal .bd.hasc{background:var(--tc)}
+.ev.hasc{border-left-color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,var(--card))}
+.caltip .ti.hasc{background:color-mix(in srgb,var(--tc) 16%,var(--card));border-left:3px solid var(--tc);border-radius:4px;padding:1px 6px 1px 4px;margin-left:-4px}
+.caltip .ti i.hasc{background:var(--tc)}
+@media(max-width:820px){.cal .ev.hasc{background:var(--tc)}.tbl-list tr.hasc{border-left-color:var(--tc)}}
+@media(prefers-color-scheme:dark){
+  .cdot{box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+  .ev.hasc{background:color-mix(in srgb,var(--tc) 34%,var(--card))}
+  .caltip .ti.hasc{background:color-mix(in srgb,var(--tc) 34%,var(--card))}
+  .cal .bd.hasc{background:color-mix(in srgb,var(--tc) 82%,#fff)}
+}
+:root[data-theme=dark] .cdot{box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+:root[data-theme=dark] .ev.hasc{background:color-mix(in srgb,var(--tc) 34%,var(--card))}
+:root[data-theme=dark] .caltip .ti.hasc{background:color-mix(in srgb,var(--tc) 34%,var(--card))}
+:root[data-theme=dark] .cal .bd.hasc{background:color-mix(in srgb,var(--tc) 82%,#fff)}
 </style>
 </head>
 <body>
@@ -932,6 +952,12 @@ function newTask(p={}){return Object.assign({id:uid(),title:'',type:TYPES[1],own
 function rangeOf(t){return t.start&&t.due&&t.start<t.due?[t.start,t.due]:null}
 const BAND_COLORS=[['#1d4ed8','파랑'],['#15803d','초록'],['#b45309','주황'],['#b91c1c','빨강'],['#6d28d9','보라'],['#0e7490','청록'],['#be185d','분홍'],['#475569','회색']];
 const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+/* 업무 색: 고른 색이 있으면 기한 상태 색보다 우선해 카드·목록·달력에 그 색으로 보여 준다 */
+const taskColor=t=>okColor(t&&t.color)?t.color:'';
+const cCls=t=>taskColor(t)?' hasc':'';
+const cStyle=t=>{const c=taskColor(t);return c?` style="--tc:${c}"`:''};
+const cAttr=t=>{const c=taskColor(t);return c?` class="hasc" style="--tc:${c}"`:''};
+const cDot=t=>{const c=taskColor(t);return c?`<i class="cdot" style="--tc:${c}" title="업무 색" aria-hidden="true"></i>`:''};
 const onDay=(t,ds)=>{const r=rangeOf(t);return r?(r[0]<=ds&&ds<=r[1]):t.due===ds};
 const rangeTxt=t=>{const r=rangeOf(t);return r?`${fmtDate(r[0])} ~ ${fmtDate(r[1])}`:fmtDate(t.due)};
 function info(t){
@@ -998,7 +1024,7 @@ const typeCls=t=>'t'+Math.max(0,TYPES.indexOf(t));
 function card(t,i){
   i=i||info(t);
   const own=t.owner&&t.owner!==self()&&!isCommon(t.owner);
-  return `<article class="card ${i.state}" data-id="${t.id}">
+  return `<article class="card ${i.state}${cCls(t)}" data-id="${t.id}"${cStyle(t)}>
   <div class="c-top">${tmBadge(t)}<span class="chip ${typeCls(t.type)}">${esc(t.type)}</span><b>${esc(t.title)}</b>
     <span class="chip ${i.state}">${dLabel(i)}</span>${t.status!=='대기'?`<span class="chip">${t.status}</span>`:''}</div>
   <div class="c-meta"><span>👤 ${esc(t.owner||'담당자 미지정')}</span><span>📅 ${rangeTxt(t)}${t.time?' '+t.time:''}</span>${own?`<span>🔎 ${lastCheckLabel(t)}</span>`:''}${t.images&&t.images.length?`<span>🖼 캡처 ${t.images.length}</span>`:''}</div>
@@ -1007,7 +1033,7 @@ function card(t,i){
   ${t.note?`<div class="c-note">${esc(t.note.length>140?t.note.slice(0,140)+'…':t.note)}</div>`:''}
   <div class="c-act">${own?`<button class="btn sm primary" data-act="check">확인함</button>`:''}<button class="btn sm" data-act="done">완료</button><button class="btn sm" data-act="edit">편집</button></div></article>`;
 }
-function mini(t){const i=info(t);return `<button class="mini ${i.state}" draggable="true" data-act="edit" data-id="${t.id}"><b>${t.time?`<span class="tm">${t.time}</span>`:''}${esc(t.title)}</b><small>${rangeTxt(t)} · ${dLabel(i)}${i.check?' · ❗확인':''}</small></button>`}
+function mini(t){const i=info(t);return `<button class="mini ${i.state}${cCls(t)}" draggable="true" data-act="edit" data-id="${t.id}"${cStyle(t)}><b>${t.time?`<span class="tm">${t.time}</span>`:''}${esc(t.title)}</b><small>${rangeTxt(t)} · ${dLabel(i)}${i.check?' · ❗확인':''}</small></button>`}
 
 /* ───────── 대시보드(히어로) ───────── */
 function weekRange(){const d=new Date(),dow=(d.getDay()+6)%7,s=new Date(d);s.setDate(d.getDate()-dow);const a=ymd(s);return[a,addDays(a,6)]}
@@ -1134,7 +1160,7 @@ function calHead(ds,n){
 }
 function calMorePop(ds,ts){
   const rest=ts.slice(3);
-  return `<button type="button" class="more" data-act="calMore" data-day="${ds}" aria-haspopup="true" aria-expanded="false" aria-label="${esc(fmtDate(ds)+' 숨은 일정 '+rest.length+'건 보기')}">+${rest.length}건</button><div class="more-pop" aria-hidden="true"><div class="th">${fmtDate(ds)} 숨은 일정 ${rest.length}건</div>${rest.map(t=>{const i=info(t);return `<div class="ti"><i class="${i.state}"></i><b>${t.time?esc(t.time):'종일'}</b><span>${esc(t.title)}</span>${t.owner?`<span class="ow">${esc(bareName(t.owner))}</span>`:''}</div>`}).join('')}</div>`;
+  return `<button type="button" class="more" data-act="calMore" data-day="${ds}" aria-haspopup="true" aria-expanded="false" aria-label="${esc(fmtDate(ds)+' 숨은 일정 '+rest.length+'건 보기')}">+${rest.length}건</button><div class="more-pop" aria-hidden="true"><div class="th">${fmtDate(ds)} 숨은 일정 ${rest.length}건</div>${rest.map(t=>{const i=info(t);return `<div class="ti${cCls(t)}"${cStyle(t)}><i class="${i.state}${cCls(t)}"${cStyle(t)}></i><b>${t.time?esc(t.time):'종일'}</b><span>${esc(t.title)}</span>${t.owner?`<span class="ow">${esc(bareName(t.owner))}</span>`:''}</div>`}).join('')}</div>`;
 }
 let calTipT=0,calTipBtn=null,calTipAt=0;
 function calTipHide(){clearTimeout(calTipT);const t=$('#calTip');if(t)t.hidden=true;if(calTipBtn)calTipBtn.setAttribute('aria-expanded','false');calTipBtn=null}
@@ -1212,7 +1238,7 @@ function viewAway(){
   const rows=names.map(n=>`<tr><td>${esc(n)}</td>${days.map(d=>{const l=absencesOn(d,n).sort(absSort),c=d===td?'today':'';
     return `<td class="${l.length?'':'emp'} ${c}" data-act="newAbs" data-owner="${esc(n)}" data-day="${d}">${l.map(a=>`<button class="abs ${absCls(a.kind)}" data-act="editAbs" data-id="${a.id}">${esc(a.kind)}${a.part!=='종일'?` <small>${esc(absLabel(a))}</small>`:''}</button>`).join('')}</td>`}).join('')}</tr>`).join('');
   const items=[];
-  S.tasks.filter(t=>onDay(t,ds)&&t.status!=='완료').forEach(t=>items.push({k:(t.due===ds&&t.time)||'00:00',all:!(t.due===ds&&t.time),h:`<div class="tl" data-act="edit" data-id="${t.id}">${tmBadge(t)}<span><b>${esc(t.title)}</b> <small class="muted">${esc(t.owner||'')}${rangeOf(t)?' · '+rangeTxt(t):''}</small></span></div>`}));
+  S.tasks.filter(t=>onDay(t,ds)&&t.status!=='완료').forEach(t=>items.push({k:(t.due===ds&&t.time)||'00:00',all:!(t.due===ds&&t.time),h:`<div class="tl${cCls(t)}"${cStyle(t)} data-act="edit" data-id="${t.id}">${tmBadge(t)}<span><b>${esc(t.title)}</b> <small class="muted">${esc(t.owner||'')}${rangeOf(t)?' · '+rangeTxt(t):''}</small></span></div>`}));
   absGroups(absencesOn(ds).sort(absSort)).forEach(g=>{const a=g[0];items.push({k:a.part==='시간'?a.tStart||'00:00':'00:00',all:a.part!=='시간',h:`<div class="abs-wrap">${absChipG(g)}</div>`})});
   items.sort((a,b)=>(b.all-a.all)||a.k.localeCompare(b.k));
   return `<h2>근태·메모</h2>
@@ -1270,14 +1296,14 @@ function viewCal(){
       const isS=ds===t.start,isE=ds===t.due,lab=isS||c%7===0||n===1;let tx='';
       if(lab){const toEnd=dayDiff(t.due,ds),N=1+Math.min(toEnd,6-c%7,days-n),a=isS?0:4,rEnd=toEnd===N-1?0:5,px=(N-1)*(4-a)-5+rEnd;
         tx=`<span class="bt" style="width:${N===1?'100%':`calc(${N*100}% + ${px}px)`};padding-left:${isS?6:8}px">${t.time?t.time+' ':''}${esc(t.title)}</span>`}
-      o+=`<span class="bd ${info(t).state} ${isS?'st':''} ${isE?'en':''}" ${okColor(t.color)?`style="background:${t.color}"`:''} data-act="edit" data-id="${t.id}" title="${esc(t.title+' ('+rangeTxt(t)+')')}">${tx}</span>`}
+      o+=`<span class="bd ${info(t).state} ${isS?'st':''} ${isE?'en':''}${cCls(t)}"${cStyle(t)} data-act="edit" data-id="${t.id}" title="${esc(t.title+' ('+rangeTxt(t)+')')}">${tx}</span>`}
     return o};
   let h=DOW.map((d,i)=>`<div class="h" ${i===0?'style="color:var(--red)"':''}>${d}</div>`).join('');
   for(let c=0;c<rows*7;c++){
     const n=c-first+1;if(n<1||n>days){h+='<div class="d x"></div>';continue}
     const ds=`${y}-${pad(m)}-${pad(n)}`,ts=map[ds]||[];
     h+=`<div class="d ${ds===td?'td':''} ${ds===CAL.sel?'sel':''} ${c%7===0?'sun':''} ${closedOf(ds)?'closed':''}" data-act="pickDay" data-day="${ds}">${calHead(ds,n)}${bandsOf(ds,c,n)}
-      ${ts.slice(0,3).map(t=>`<span class="ev ${info(t).state}" data-act="edit" data-id="${t.id}" title="${esc((t.time||'종일')+' '+t.title)}">${t.time?`<b>${t.time}</b> `:''}${esc(t.title)}</span>`).join('')}${ts.length>3?calMorePop(ds,ts):''}</div>`;
+      ${ts.slice(0,3).map(t=>`<span class="ev ${info(t).state}${cCls(t)}"${cStyle(t)} data-act="edit" data-id="${t.id}" title="${esc((t.time||'종일')+' '+t.title)}">${t.time?`<b>${t.time}</b> `:''}${esc(t.title)}</span>`).join('')}${ts.length>3?calMorePop(ds,ts):''}</div>`;
   }
   const dayTasks=S.tasks.filter(t=>onDay(t,CAL.sel)).sort(cmpDT);
   return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="btn sm" data-act="calMove" data-n="-1">◀</button><h2 style="margin:0">${y}년 ${m}월</h2><button class="btn sm" data-act="calMove" data-n="1">▶</button><button class="btn sm" data-act="calMove" data-n="0">오늘</button></div>
@@ -1301,7 +1327,7 @@ function viewAll(){
     <select id="ft"><option value="">전체 구분</option>${typeOpts(FLT.type)}</select>
     <select id="fs"><option value="open" ${FLT.status==='open'?'selected':''}>미완료만</option><option value="all" ${FLT.status==='all'?'selected':''}>완료 포함</option>${STATUS.map(s=>`<option ${FLT.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <table class="tbl-list"><thead><tr><th>기한</th><th>업무</th><th>구분</th><th>담당자</th><th>상태</th><th>확인</th></tr></thead><tbody>
-  ${list.map(t=>{const i=info(t);return `<tr data-act="edit" data-id="${t.id}"><td>${fmtDate(t.due)}<br><span class="chip ${i.state}">${dLabel(i)}</span></td><td>${tmBadge(t)}<b>${esc(t.title)}</b>${t.source?`<br><span class="muted">${esc(t.source)}</span>`:''}</td><td><span class="chip ${typeCls(t.type)}">${esc(t.type)}</span></td><td>${esc(t.owner||'-')}</td><td>${t.status}</td><td>${i.check?'❗':''}${lastCheckLabel(t)}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">해당하는 업무가 없습니다.</td></tr>'}
+  ${list.map(t=>{const i=info(t);return `<tr data-act="edit" data-id="${t.id}"${cAttr(t)}><td>${fmtDate(t.due)}<br><span class="chip ${i.state}">${dLabel(i)}</span></td><td>${tmBadge(t)}${cDot(t)}<b>${esc(t.title)}</b>${t.source?`<br><span class="muted">${esc(t.source)}</span>`:''}</td><td><span class="chip ${typeCls(t.type)}">${esc(t.type)}</span></td><td>${esc(t.owner||'-')}</td><td>${t.status}</td><td>${i.check?'❗':''}${lastCheckLabel(t)}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">해당하는 업무가 없습니다.</td></tr>'}
   </tbody></table>`;
 }
 
@@ -1703,7 +1729,7 @@ function openEdit(id,preset){
     <label class="f">담당자<select name="owner">${ownerOpts(t.owner,'미지정')}</select></label></div>
   <div class="row"><label class="f">시작일 <span class="muted">(연속 일정일 때만)</span><input type="date" name="start" value="${t.start||''}"></label>
     <label class="f">기한 <span class="muted">(연속이면 종료일)</span><input type="date" name="due" value="${t.due}"></label></div>
-  <div class="f">띠 색상 <span class="muted">(달력의 연속 일정 띠)</span><div class="swatches"><label class="sw auto" title="기한 상태에 따라 자동 (빨강·주황·노랑·회색)"><input type="radio" name="color" value="" ${okColor(t.color)?'':'checked'}><span>자동</span></label>${BAND_COLORS.map(([c,n])=>`<label class="sw" title="${n}"><input type="radio" name="color" value="${c}" ${(t.color||'').toLowerCase()===c?'checked':''}><span style="background:${c}"></span></label>`).join('')}</div></div>
+  <div class="f">업무 색 <span class="muted">(카드·목록·달력에 표시)</span><div class="swatches"><label class="sw auto" title="고르지 않으면 기한 상태에 따라 자동 (빨강·주황·노랑·회색)"><input type="radio" name="color" value="" ${okColor(t.color)?'':'checked'}><span>자동</span></label>${BAND_COLORS.map(([c,n])=>`<label class="sw" title="${n}"><input type="radio" name="color" value="${c}" ${(t.color||'').toLowerCase()===c?'checked':''}><span style="background:${c}"></span></label>`).join('')}</div><div class="muted" style="font-size:12px;margin-top:-4px">색을 고르면 카드·목록·달력에 그 색으로 표시되고, 고르지 않으면 기한 상태 색(빨강·주황·노랑·회색)을 씁니다.</div></div>
   <div class="row"><label class="f">시각 (선택)${t24('name="time"',t.time)}</label>
     <label class="f">시각 알림<select name="remind">${[[0,'없음'],[10,'10분 전'],[30,'30분 전'],[60,'1시간 전'],[1440,'하루 전']].map(([v,l])=>`<option value="${v}" ${+t.remind===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
   <div class="row"><label class="f">상태<select name="status">${statusOpts(t.status)}</select></label>
@@ -1827,8 +1853,8 @@ function viewSubs(){
   const rows=list.map(t=>{
     const s=subSt(t),d=t.due?dayDiff(t.due,todayS()):null;
     const cls=(!subDone(t)&&d!==null&&d<0)?'over':((!subDone(t)&&d===0)?'today':'');
-    return `<tr class="${cls}"><td>${fmtDate(t.due)}<br>${subDday(t)}</td>`+
-      `<td><button type="button" class="tt-link" data-act="edit" data-id="${esc(t.id)}">${esc(t.title)}</button>${t.note?`<br><span class="muted">${esc(t.note.length>70?t.note.slice(0,70)+'…':t.note)}</span>`:''}</td>`+
+    return `<tr class="${cls}${cCls(t)}"${cStyle(t)}><td>${fmtDate(t.due)}<br>${subDday(t)}</td>`+
+      `<td>${cDot(t)}<button type="button" class="tt-link" data-act="edit" data-id="${esc(t.id)}">${esc(t.title)}</button>${t.note?`<br><span class="muted">${esc(t.note.length>70?t.note.slice(0,70)+'…':t.note)}</span>`:''}</td>`+
       `<td>${esc(subOrg(t))}</td><td>${esc(t.owner||'-')}</td>`+
       `<td><select class="stsel ${SUB_CLS[s]}" data-subst="${esc(t.id)}" aria-label="제출 상태">${SUB_ST.map(x=>`<option ${x===s?'selected':''}>${x}</option>`).join('')}</select></td></tr>`}).join('');
   return `<h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">본부 제출 관리 <span class="muted">${list.length}건 / 전체 ${c.total}건${c.late?` · <b style="color:var(--red)">지난 미제출 ${c.late}건</b>`:''}</span><span class="grow"></span>`+
