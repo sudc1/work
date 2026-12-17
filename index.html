@@ -453,6 +453,18 @@ html,body{overflow-x:clip}
 .postit .note .au{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10.5px;color:rgba(40,32,10,.55);font-weight:600}
 .postit .note .au .x{margin-left:auto;border:0;background:none;color:rgba(40,32,10,.45);font-size:15px;line-height:1;padding:0 4px;cursor:pointer;border-radius:4px;min-height:0}
 .postit .note .au .x:hover{color:#b3261e;background:rgba(255,255,255,.55)}
+/* 메모 고치기: 내용·기한을 그 자리에서 바꾼다 */
+.postit .note .au .acts{margin-left:auto;display:flex;align-items:center;gap:1px}
+.postit .note .au .acts .x{margin-left:0}
+.postit .note .au .pen{border:0;background:none;color:rgba(40,32,10,.5);font-size:13px;line-height:1;padding:0 4px;cursor:pointer;border-radius:4px;min-height:0}
+.postit .note .au .pen:hover{color:#0b4a70;background:rgba(255,255,255,.6)}
+.postit .note .au .ed{font-size:9.5px;font-weight:700;color:rgba(40,32,10,.42);letter-spacing:-.2px}
+.postit .note.editing{padding:8px 9px 7px;transform:none!important}
+.postit .note.editing:hover{transform:none!important;box-shadow:0 3px 9px rgba(90,70,10,.2)}
+.postit .note.editing textarea{min-height:44px;border-style:solid;border-color:#cbb470;background:#fffdf7}
+.postit .note.editing .pi-row{gap:6px}
+.postit .note.editing .pi-row .btn{padding:4px 9px;font-size:12px;margin-left:0}
+.postit .note.editing .pi-row .btn.primary{margin-left:auto}
 .postit .note .due{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:700;color:#0b4a70;background:rgba(255,255,255,.72);border:1px solid rgba(11,74,112,.18);border-radius:9px;padding:1px 7px;letter-spacing:-.1px}
 .postit .note .due.soon{color:#8a3b00;background:#ffe9d2;border-color:rgba(138,59,0,.22)}
 .postit .pi-due{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
@@ -489,6 +501,11 @@ html,body{overflow-x:clip}
   .postit .note{transform:none;max-width:100%;overflow-wrap:anywhere}
   .postit .note .au{flex-wrap:wrap;row-gap:2px}
   .postit .note .au .x{min-height:24px;min-width:24px}
+  .postit .note .au .pen{min-height:28px;min-width:28px;font-size:15px;padding:0 6px}
+  /* 고치기 카드: 취소·저장을 나란히 두어 목록이 길어지지 않게 */
+  .postit .note.editing .pi-row{flex-wrap:nowrap;gap:8px}
+  .postit .note.editing .pi-row .btn{flex:1 1 0;width:auto;min-height:40px;padding:8px 10px;font-size:14.5px}
+  .postit .note.editing .pi-row .btn.primary{margin-left:0}
   .postit textarea{width:100%;max-width:100%;min-width:0;font-size:16px;min-height:64px}
   .postit .pi-row{flex-wrap:wrap;gap:8px 10px;width:100%;min-width:0}
   .postit .pi-chk{min-height:32px;font-size:13px;flex:0 1 auto;min-width:0}
@@ -959,7 +976,7 @@ let tnTimer=null;
 const tnExp=due=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(due||'');return m?new Date(`${m[1]}-${m[2]}-${m[3]}T18:00:00+09:00`).toISOString():null};
 const tnTodayMin=()=>new Date().getHours()>=18?addDays(todayS(),1):todayS();   // 18시가 지났으면 오늘은 기한으로 쓸 수 없다
 const tnExpTs=row=>Date.parse(row&&(row.expires_at||(row.data&&tnExp(row.data.due))))||0;
-const tnModel=row=>({id:row.id,scope:'team',text:(row.data&&row.data.text)||'',author:(row.data&&row.data.author)||'',at:(row.data&&row.data.at)||'',due:(row.data&&row.data.due)||'',exp:row.expires_at||tnExp(row.data&&row.data.due)||'',mine:!!(SB&&row.author_id===SB.uid)});
+const tnModel=row=>({id:row.id,scope:'team',text:(row.data&&row.data.text)||'',author:(row.data&&row.data.author)||'',at:(row.data&&row.data.at)||'',due:(row.data&&row.data.due)||'',exp:row.expires_at||tnExp(row.data&&row.data.due)||'',upd:(row.data&&row.data.upd)||0,mine:!!(SB&&row.author_id===SB.uid)});
 async function tnLoad(){
   if(!SB||!isTeam()){TN.ready=false;TN.list=[];renderPostit();return}
   if(TN.busy)return;TN.busy=true;
@@ -991,6 +1008,31 @@ async function tnDel(id){
     if(!r.ok)throw new Error('http'+r.status);
     TN.list=TN.list.filter(x=>x.id!==id);tnSchedule();renderPostit();toast('팀 공유 메모를 뗐습니다');
   }catch(e){toast('팀 공유 메모를 떼지 못했습니다','err')}
+}
+/* 팀 공유 메모 고치기 — 내용·기한을 서버 team_notes 행에 바로 반영(PATCH).
+   · 내가 붙인 메모만 고칠 수 있습니다(서버 RLS도 행 작성자 기준).
+   · 권한이 없어 0행이 돌아오면 성공으로 보지 않고 화면에 남긴 채 안내합니다. */
+async function tnEdit(id,text,due){
+  const cur=TN.list.find(x=>x.id===id);
+  if(!cur){toast('팀 공유 메모를 찾지 못했습니다. 화면을 새로 고친 뒤 다시 해 주세요','err');return false}
+  if(!cur.mine){toast('다른 팀원이 붙인 메모는 그 사람만 고칠 수 있습니다','err');return false}
+  const d=/^\d{4}-\d{2}-\d{2}$/.test(due||'')?due:(cur.due||''),minD=tnTodayMin();
+  if(d&&d<minD){toast(d===todayS()?'오늘 18시가 지나 오늘은 기한으로 쓸 수 없습니다. 내일 이후로 정해 주세요':'기한은 오늘 이후 날짜로 정해 주세요','err');return false}
+  const exp=d?tnExp(d):(cur.exp||null);
+  const data={text:text,author:cur.author||'',at:cur.at||noteTime(),due:d,upd:Date.now()};
+  try{
+    const r=await sbFetch(`/rest/v1/team_notes?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({data,expires_at:exp})});
+    if(!r.ok)throw new Error('http'+r.status);
+    let rows=[];try{rows=await r.json()}catch(e){}
+    if(!Array.isArray(rows)||!rows.length)throw new Error('norow');
+    const m={id:id,scope:'team',text:text,author:data.author,at:data.at,due:d,exp:exp,upd:data.upd,mine:true};
+    TN.list=TN.list.map(x=>x.id===id?m:x);tnSchedule();PI.edit=null;renderPostit();
+    toast(d&&dayDiff(d,todayS())<=0?'팀 공유 메모를 고쳤습니다 · 오늘 18:00에 사라집니다':'팀 공유 메모를 고쳤습니다 — 팀원 화면에도 함께 바뀝니다');
+    return true;
+  }catch(e){
+    if(e&&e.message==='norow'){toast('이 메모를 고칠 권한이 없어 서버에 반영되지 않았습니다. 붙인 사람이나 관리자에게 문의하세요','err');return false}
+    if(e&&e.message==='login'){sbFail(e);toast('로그인이 만료되어 고치지 못했습니다. 다시 로그인한 뒤 시도해 주세요','err');return false}
+    toast('팀 공유 메모를 고치지 못했습니다'+(e&&e.message&&e.message.startsWith('http')?' ('+e.message+')':'')+'. 잠시 뒤 다시 시도해 주세요','err');return false}
 }
 /* 기한(18:00) 시각에 맞춰 화면에서 바로 빼고 서버 정리까지 이어지는 타이머 */
 function tnSchedule(){
@@ -1247,7 +1289,7 @@ document.addEventListener('mouseover',e=>{const b=isMore(e.target);if(b){clearTi
 document.addEventListener('mouseout',e=>{if(!matchMedia('(hover:hover)').matches)return;const bt=isMore(e.target);if(bt){clearTimeout(calTipT);calTipT=setTimeout(calTipHide,140)}});
 document.addEventListener('focusin',e=>{const b=isMore(e.target);if(b)calTipShow(b)});
 document.addEventListener('focusout',e=>{const b=isMore(e.target);if(b){clearTimeout(calTipT);calTipT=setTimeout(calTipHide,140)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')calTipHide()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const dl=$('#dlg'),dd=$('#dayDlg');if(PI.edit&&!(dl&&dl.open)&&!(dd&&dd.open)){PI.edit=null;renderPostit();return}calTipHide()});
 document.addEventListener('click',e=>{if(!isMore(e.target))calTipHide()});
 window.addEventListener('scroll',()=>{const t=$('#calTip');if(!calTipBtn||!t||t.hidden)return;const r=calTipBtn.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)calTipHide();else calTipShow(calTipBtn)},true);
 function absWarn(t){
@@ -1854,7 +1896,7 @@ function openCheck(id){
 
 /* ───────── 오른쪽 포스트잇 (이 PC에 저장 · app_state 동기화 대상 아님) ───────── */
 const NOTE_MAX=90,NOTE_CAP=60;
-let PI={draft:'',share:false,due:''};
+let PI={draft:'',share:false,due:'',edit:null};   // edit: {scope:'me'|'team',id,text,due} — 지금 고치는 메모
 const notesOf=()=>Array.isArray(S.notes)?S.notes:[];
 function noteTime(){const n=new Date();return `${pad(n.getMonth()+1)}-${pad(n.getDate())} ${pad(n.getHours())}:${pad(n.getMinutes())}`}
 function notesMig(){                             // 예전 '팀 공유' 로컬 메모는 내 메모로, 시각 정보(ts/upd)는 글자 시각에서 채운다
@@ -1869,16 +1911,48 @@ function noteDue(n){
   if(n.scope!=='team'||!n.due)return '';
   return `<div class="due${dayDiff(n.due,todayS())<=0?' soon':''}">~${dueLabel(n.due)} 18:00까지</div>`;
 }
+const noteEdited=n=>{const ts=noteTsOf(n),upd=typeof n.upd==='number'?n.upd:ts;return n.scope==='team'?!!n.upd:upd-ts>60000};   // 고친 메모에 '고침' 표시
 function noteCard(n){
   const canDel=n.scope!=='team'||n.mine;
+  const ed=PI.edit&&PI.edit.id===n.id?PI.edit:null;
+  if(ed)return noteEditCard(n,ed);
   const del=canDel?`<button type="button" class="x" data-act="noteDel" data-id="${esc(n.id)}" title="메모 떼기" aria-label="메모 떼기">×</button>`:'';
+  const pen=canDel?`<button type="button" class="pen" data-act="noteEdit" data-id="${esc(n.id)}" title="${n.scope==='team'?'메모 내용·기한 고치기':'메모 내용 고치기'}" aria-label="메모 고치기">✎</button>`:'';
   return `<div class="note ${n.scope==='team'?'team':'me'}"><div class="tx">${esc(n.text)}</div>`+noteDue(n)+
-    `<div class="au"><span>${esc(n.author||'')}</span><span>${esc(n.at||'')}</span>${del}</div></div>`;
+    `<div class="au"><span>${esc(n.author||'')}</span><span>${esc(n.at||'')}</span>${noteEdited(n)?'<span class="ed" title="고친 메모">고침</span>':''}`+
+    `<span class="acts">${pen}${del}</span></div></div>`;
+}
+/* 붙인 메모를 그 자리에서 고치는 카드 — 팀 공유는 기한(그날 18:00 만료)까지 바꾼다 */
+function noteEditCard(n,ed){
+  const isTeam=n.scope==='team';
+  const max=Math.max(NOTE_MAX,String(ed.text||'').length);
+  return `<div class="note ${isTeam?'team':'me'} editing"><form id="noteEditForm" data-scope="${isTeam?'team':'me'}" data-id="${esc(n.id)}" autocomplete="off">`+
+    `<textarea id="noteEditText" name="text" rows="2" maxlength="${max}" placeholder="메모 내용">${esc(ed.text||'')}</textarea>`+
+    (isTeam?`<div class="pi-due"><label for="noteEditDue">기한</label><input type="date" id="noteEditDue" name="due" value="${esc(ed.due||n.due||tnTodayMin())}" min="${tnTodayMin()}"></div>`:'')+
+    `<div class="pi-row"><button type="button" class="btn sm" data-act="noteEditCancel">취소</button><button type="submit" class="btn sm primary">저장</button></div>`+
+    `<div class="pi-hint">${isTeam?'팀원 화면도 함께 바뀌고, 기한 날 18:00(한국시간)에 사라집니다.':'이 PC와 같은 계정으로 로그인한 PC·폰에 함께 저장됩니다.'}</div>`+
+    `</form></div>`;
+}
+/* 내 메모 고치기 — 이 PC에 바로 저장하고 app_state 동기화(☁✓)로 이어진다 */
+function noteEditMine(id,text){
+  const list=notesArr(),i=list.findIndex(n=>n.id===id);
+  if(i<0){toast('메모를 찾지 못했습니다. 화면을 새로 고친 뒤 다시 해 주세요','err');return false}
+  if(list[i].text===text){PI.edit=null;renderPostit();return true}
+  S.notes=list.map((n,k)=>k===i?Object.assign({},n,{text:text,upd:Date.now()}):n);
+  PI.edit=null;save();renderPostit();toast('메모를 고쳤습니다');return true;
+}
+async function saveNoteEdit(scope,id,text,due){
+  const t=String(text||'').replace(/^\s+|\s+$/g,'').slice(0,NOTE_MAX);
+  if(!t){toast('메모 내용을 입력하세요','err');return false}
+  return scope==='team'?tnEdit(id,t,due):noteEditMine(id,t);
 }
 const tnLiveList=()=>TN.list.filter(x=>Date.parse(x.exp||'')>Date.now());
 function renderPostit(){
   const el=$('#postit');if(!el)return;
   const mine=notesOf(),on=!!(SB&&isTeam()),team=on?tnLiveList():[];
+  if(PI.edit){const all=mine.concat(on?team:[]);if(!all.some(x=>x.id===PI.edit.id))PI.edit=null}   // 만료·삭제된 메모는 고치기에서 빠진다
+  const editFocus=!!(document.activeElement&&document.activeElement.id==='noteEditText');   // 고치는 중 다시 그려도 커서를 잃지 않게
+  const caret=editFocus?document.activeElement.selectionStart:0;
   const col=!!(S.pi&&S.pi.collapsed);
   let teamBody;
   if(!SB)teamBody='<div class="pi-empty">로그인하면 팀원과 나눠 쓰는 공유 메모가 여기에 보입니다.</div>';
@@ -1895,6 +1969,7 @@ function renderPostit(){
   `<div class="pi-due" id="noteDueWrap" ${PI.share&&on?'':'hidden'}><label for="noteDue">기한</label><input type="date" id="noteDue" name="due" value="${esc(PI.due||tnTodayMin())}" min="${tnTodayMin()}"><span>그날 18:00에 자동 삭제</span></div>`+
   `<div class="pi-hint">팀 공유 메모는 로그인한 팀원 화면에도 함께 보이고, 기한 날 18:00(한국시간)이 지나면 자동으로 사라집니다. ${SB?'내 메모는 로그인한 내 계정에 저장되어 PC·폰에서 함께 보입니다.':'내 메모는 이 PC에만 저장됩니다.'}</div></form></div>`;
   paintPostitSync();
+  if(editFocus&&PI.edit){const ta=$('#noteEditText');if(ta){ta.focus();try{ta.setSelectionRange(caret,caret)}catch(e){}}}
 }
 async function addNote(text,share,due){
   const t=String(text||'').replace(/^\s+|\s+$/g,'').slice(0,NOTE_MAX);
@@ -2070,7 +2145,15 @@ const actions={
   ocrParse(){const t=($('#ocrTxt')?.value||IMP.ocrText||'').trim();if(!t){toast('인식한 글자가 없습니다','err');return}
     IMP.ocrText=t;parseInto(t,'캡처 글자 인식')},
   ocrClear(){IMP.ocrText=null;IMP.ocrConf=0;IMP.ocrState='';render()},
-  noteDel(id){if(TN.list.some(n=>n.id===id)){tnDel(id);return}
+  noteEdit(id){
+    const n=notesOf().find(x=>x.id===id)||TN.list.find(x=>x.id===id)||null;
+    if(!n){toast('메모를 찾지 못했습니다','err');return}
+    if(n.scope==='team'&&!n.mine){toast('다른 팀원이 붙인 메모는 그 사람만 고칠 수 있습니다','err');return}
+    PI.edit={scope:n.scope==='team'?'team':'me',id:n.id,text:n.text||'',due:n.scope==='team'?(n.due||''):''};
+    renderPostit();
+    const ta=$('#noteEditText');if(ta){ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}}},
+  noteEditCancel(){if(!PI.edit)return;PI.edit=null;renderPostit();const ta=$('#noteText');if(ta)ta.focus()},
+  noteDel(id){if(PI.edit&&PI.edit.id===id)PI.edit=null;if(TN.list.some(n=>n.id===id)){tnDel(id);return}
     S.notes=notesArr().filter(n=>n.id!==id);S.ndel=Object.assign({},S.ndel||{},{[id]:Date.now()});   // 뗀 메모는 다른 기기에서도 다시 붙지 않게 표시
     save();renderPostit();toast('포스트잇을 뗐습니다')},
   piToggle(){S.pi=Object.assign({},S.pi,{collapsed:!(S.pi&&S.pi.collapsed)});save();renderPostit()},
@@ -2114,6 +2197,16 @@ document.addEventListener('submit',async e=>{
     $('#quick input[name=title]')?.focus();
   }
   else if(f.id==='noteForm'){const d=new FormData(f);PI.draft=String(d.get('text')!=null?d.get('text'):(($('#noteText')||{}).value||''));await addNote(PI.draft,!!d.get('share'),String(d.get('due')||''));if($('#noteText'))$('#noteText').focus()}
+  else if(f.id==='noteEditForm'){
+    const btn=f.querySelector('button.primary');
+    if(SAVE_BUSY||(btn&&btn.disabled))return;                     // 저장 중 두 번 눌러도 한 번만
+    const scope=f.dataset.scope==='team'?'team':'me',id=f.dataset.id,d=new FormData(f);
+    const txt=String(d.get('text')||''),due=scope==='team'?String(d.get('due')||''):'';
+    if(!PI.edit||PI.edit.id!==id)PI.edit={scope:scope,id:id,text:txt,due:due};   // 다시 그려져도 저장은 되게
+    btnState(btn,'wait');
+    const ok=await saveNoteEdit(scope,id,txt,due);
+    if(!ok){btnState(btn,'err');setTimeout(()=>{if(btn.isConnected)btnState(btn,'')},1400);return}   // 실패하면 입력값을 남긴다
+  }
   else if(f.id==='editForm'){
     const btn=f.querySelector('button.primary'),ed=EDIT;
     if(!ed||SAVE_BUSY||(btn&&btn.disabled))return;                 // 저장 중에는 다시 보내지 않음(중복 방지)
@@ -2165,6 +2258,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='fq'){FLT.q=t.value;const p=t.selectionStart;render();const n=$('#fq');n.focus();n.setSelectionRange(p,p)}
   if(t.id==='sq'){SUBFLT.q=t.value;const p=t.selectionStart;render();const n=$('#sq');if(n){n.focus();n.setSelectionRange(p,p)}return}
   if(t.id==='noteText'){PI.draft=t.value;return}
+  if(t.id==='noteEditText'){if(PI.edit)PI.edit.text=t.value;return}
   const row=t.closest?.('.cand');if(row){const c=IMP.cands.find(x=>x.id===row.dataset.cid),f=t.dataset.f;if(c&&f){c[f]=f==='checked'?t.checked:t.value;if(f==='checked'||f==='due'){markDup([c]);}}}
 });
 document.addEventListener('change',e=>{const sl=e.target;
