@@ -1456,12 +1456,9 @@ function viewCal(){
     for(let l=0;l<=mx;l++){
       const t=act.find(x=>lane(x)===l);
       if(!t){o+='<span class="bd sp"></span>';continue}
-      const isS=ds===t.start,isE=ds===t.due,lab=isS||c%7===0||n===1,tc=taskColor(t);let st=tc?`--tc:${tc}`:'',tx='';
-      if(lab){
-        const toEnd=dayDiff(t.due,ds),N=1+Math.min(toEnd,6-c%7,days-n),endsHere=toEnd===N-1,
-          A=2*N-(isS?1:0)-(endsHere?1:0),B=N-(endsHere?1:0);
-        st=(st?st+';':'')+`width:calc(${N}*100% + ${A}*var(--pd) + ${B}px)`;
-        tx=`<span class="bt"${isS?' style="padding-left:6px"':' style="padding-left:calc(var(--pd) + 4px)"'}>${t.time?t.time+' ':''}${esc(t.title)}</span>`}
+      /* 모든 날짜 칸에 그날 걸친 연속 일정 제목을 각각 보여 준다(칸마다 한 줄, 긴 제목은 말줄임) — 칸 높이는 그 주에서 가장 긴 날에 맞춰 늘어난다 */
+      const isS=ds===t.start,isE=ds===t.due,tc=taskColor(t),st=tc?`--tc:${tc}`:'';
+      const tx=`<span class="bt" style="padding-left:${isS?'6px':'var(--pd)'}">${t.time?t.time+' ':''}${esc(t.title)}</span>`;
       o+=`<span class="bd ${info(t).state} ${isS?'st':''} ${isE?'en':''}${cCls(t)}"${st?` style="${st}"`:''} data-act="edit" data-id="${t.id}" title="${esc(t.title+' ('+rangeTxt(t)+')')}">${tx}<span class="bb"></span></span>`}
     return o};
   let h=DOW.map((d,i)=>`<div class="h" ${i===0?'style="color:var(--red)"':''}>${d}</div>`).join('');
@@ -1469,7 +1466,7 @@ function viewCal(){
     const n=c-first+1;if(n<1||n>days){h+='<div class="d x"></div>';continue}
     const ds=`${y}-${pad(m)}-${pad(n)}`,ts=map[ds]||[];
     h+=`<div class="d ${ds===td?'td':''} ${ds===CAL.sel?'sel':''} ${c%7===0?'sun':''} ${closedOf(ds)?'closed':''}" data-act="pickDay" data-day="${ds}">${calHead(ds,n)}${bandsOf(ds,c,n)}
-      ${ts.slice(0,3).map(t=>`<span class="ev ${info(t).state}${cCls(t)}"${cStyle(t)} data-act="edit" data-id="${t.id}" title="${esc((t.time||'종일')+' '+t.title)}">${t.time?`<b>${t.time}</b> `:''}${esc(t.title)}</span>`).join('')}${ts.length>3?calMorePop(ds,ts):''}</div>`;
+      ${ts.map(t=>`<span class="ev ${info(t).state}${cCls(t)}"${cStyle(t)} data-act="edit" data-id="${t.id}" title="${esc((t.time||'종일')+' '+t.title)}">${t.time?`<b>${t.time}</b> `:''}${esc(t.title)}</span>`).join('')}</div>`;
   }
   const dayTasks=S.tasks.filter(t=>onDay(t,CAL.sel)).sort(cmpDT);
   return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="btn sm" data-act="calMove" data-n="-1">◀</button><h2 style="margin:0">${y}년 ${m}월</h2><button class="btn sm" data-act="calMove" data-n="1">▶</button><button class="btn sm" data-act="calMove" data-n="0">오늘</button></div>
