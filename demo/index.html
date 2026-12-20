@@ -274,7 +274,7 @@ h4{font-size:13.5px;margin:8px 0 0}
 
 /* ───── 필터·표 ───── */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-input[type=text],input[type=date],input[type=search],select,textarea{
+input[type=text],input[type=date],input[type=time],input[type=search],select,textarea{
   border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 10px;max-width:100%
 }
 input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--bluebg);outline:0}
@@ -295,7 +295,7 @@ td .nt{display:block;color:var(--sub);font-size:12.5px;margin-top:2px}
 .cal-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .cal .h{background:var(--graybg);text-align:center;font-size:12.5px;padding:6px;color:var(--sub);font-weight:700}
-.cal .d{background:var(--card);min-height:94px;padding:4px;min-width:0;border:0;text-align:left;font:inherit;color:inherit;display:block;border-radius:0}
+.cal .d{--pd:4px;position:relative;background:var(--card);min-height:94px;padding:4px;min-width:0;border:0;text-align:left;font:inherit;color:inherit;display:block;border-radius:0;cursor:pointer}
 .cal .d.x{background:var(--bg);cursor:default}
 .cal .d:not(.x):hover{background:var(--bluebg)}
 .cal .d.td{background:var(--bluebg)}
@@ -303,19 +303,40 @@ td .nt{display:block;color:var(--sub);font-size:12.5px;margin-top:2px}
 .cal .d .num{font-size:12.5px;color:var(--sub)}
 .cal .d.td .num{background:var(--brand);color:#fff;border-radius:10px;padding:0 7px;font-weight:700}
 .cal .d.sun .num{color:var(--red)}
-.cal .ev{display:block;font-size:11.5px;line-height:1.5;border-radius:5px;padding:0 5px;margin-top:2px;background:var(--graybg);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-left:3px solid var(--gray)}
+/* 날짜 머리: 날짜 숫자 + 부재(휴가·출장·외출) */
+.cal .d .dh{display:flex;align-items:center;gap:4px;height:18px;margin-bottom:3px;min-width:0;overflow:hidden}
+.cal .d .dh .num{flex:none;line-height:16px}
+.cal .d .absx{display:block;flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10px;line-height:15px;color:var(--sub)}
+.cal .d .abx{display:inline;white-space:nowrap}
+.cal .d .abx+.abx{margin-left:8px}
+.cal .d .abx::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gray);margin-right:4px;vertical-align:1px}
+.cal .d .abx.a0::before{background:var(--green)}.cal .d .abx.a1::before{background:var(--blue)}.cal .d .abx.a2::before{background:#c9a100}
+.cal .d .abx b{font-weight:600;color:var(--ink)}
+.cal .d .abx i{font-style:normal;color:var(--sub);font-weight:600;margin-left:2px}
+.cal .d .abx .nx{color:var(--sub);font-weight:700;margin-left:1px}
+.cal .d .abx small{font-size:9.5px;color:var(--sub);font-weight:600}
+/* 연속 일정 띠: 제목 한 줄에 색 줄을 이어 붙이고, 주 단위로 위 칸부터 채워 빈 트랙 없이 표시 */
+.cal .bd{display:flex;align-items:center;position:relative;z-index:1;height:14px;margin:0 calc(-1*var(--pd) - 1px) 0 calc(-1*var(--pd));padding-left:var(--sk,0px);background:none;color:var(--ink);font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer}
+.cal .bd.st{margin-left:0}.cal .bd.en{margin-right:0}
+.cal .bd .bb{flex:1 1 auto;min-width:10px;height:5px;background:var(--bc,var(--gray))}
+.cal .bd.st .bb{border-radius:5px 0 0 5px}.cal .bd.en .bb{border-radius:0 5px 5px 0}.cal .bd.st.en .bb{border-radius:5px}
+.cal .bd.over{--bc:var(--red)}.cal .bd.today{--bc:var(--orange)}.cal .bd.soon{--bc:#c9a100}
+.cal .bd.done .bb{opacity:.45}.cal .bd.done .bt{color:var(--sub)}
+.cal .bd:hover .bb{filter:brightness(1.12)}
+.cal .bd.sp{visibility:hidden;cursor:default}
+.cal .bd .bt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-size:11px;line-height:12px;height:12px;padding-right:5px;font-weight:600}
+/* 하루 일정 칩 — 3건 제한 없이 그날 일정 전부 표시(칸 높이는 그 주 최대 일정에 맞춰 자동 확장) */
+.cal .ev{display:block;font-size:12px;line-height:1.5;border-radius:4px;padding:1px 5px;margin-top:2px;background:var(--graybg);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-left:3px solid var(--gray)}
+.cal .ev b{font-weight:700}
 .cal .ev.over{background:var(--redbg);border-color:var(--red);color:var(--red)}
 .cal .ev.today{background:var(--orangebg);border-color:var(--orange);color:var(--orange)}
 .cal .ev.soon{background:var(--amberbg);border-color:#c9a100;color:var(--amber)}
 .cal .ev.done{opacity:.55;text-decoration:line-through}
-.cal .ev.ab{background:var(--greenbg);border-color:var(--green);color:var(--green);font-size:10.5px}
-.cal .ev.ab.b1{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
-.cal .ev.ab.b2{background:var(--amberbg);border-color:#c9a100;color:var(--amber)}
-.cal .ev.ab.b3{background:var(--graybg);border-color:var(--gray);color:var(--gray)}
-.cal .more{font-size:10.5px;color:var(--sub);display:block;margin-top:2px}
 
 /* ───── 근태 표 ───── */
 table.wk{min-width:760px}
+/* table 기본 overflow:hidden 이면 첫 열 position:sticky 가 표 자체 기준으로 잠겨 가로 스와이프 때 따라가지 않는다 → 스크롤 컨테이너(.xscroll) 기준으로 고정되게 */
+.xscroll table.wk{overflow:visible}
 table.wk th,table.wk td{text-align:center;padding:6px 4px;font-size:12px}
 table.wk th:first-child,table.wk td:first-child{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--card);z-index:1;font-size:13px;padding-left:10px}
 table.wk thead th{background:var(--graybg);position:sticky;top:0}
@@ -389,9 +410,9 @@ nav button .ext-arrow{margin-left:auto;flex:none;font-size:11px;font-weight:700;
 .ext-url-box{margin:10px 0 0;padding:9px 11px;border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:12.5px;color:var(--sub);word-break:break-all;line-height:1.5}
 .ext-url-box span{color:var(--ink);font-weight:700}
 
-/* ───── 포스트잇 패널 (오른쪽 고정) ───── */
+/* ───── 포스트잇 패널 (오른쪽 고정 · 가로 폭 1.4배 확대 232→325px) ───── */
 .postit{
-  order:3;width:238px;flex:none;margin-left:14px;align-self:flex-start;
+  order:3;width:325px;flex:none;margin-left:14px;align-self:flex-start;
   position:sticky;top:calc(var(--banner-h) + 60px);
   background:linear-gradient(180deg,#fffdf0,#fff6d4);border:1px solid #ecd9a0;border-radius:14px;
   padding:12px 12px 11px;box-shadow:0 4px 16px rgba(120,100,20,.14);color:#2b2517
@@ -408,6 +429,7 @@ nav button .ext-arrow{margin-left:auto;flex:none;font-size:11px;font-weight:700;
 .note:hover{transform:rotate(0) scale(1.015);box-shadow:0 5px 14px rgba(90,70,10,.26)}
 .note.me{background:#fff2a0}
 .note.team{background:#c3e8ff}
+.note.team .tx{color:#12304a}
 .note:nth-of-type(odd){transform:rotate(-.7deg)}
 .note:nth-of-type(even){transform:rotate(.6deg)}
 .note::before{content:"";position:absolute;top:-6px;left:50%;margin-left:-21px;width:42px;height:11px;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.04);box-shadow:0 1px 2px rgba(0,0,0,.07)}
@@ -415,6 +437,26 @@ nav button .ext-arrow{margin-left:auto;flex:none;font-size:11px;font-weight:700;
 .note .au{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10.5px;color:rgba(40,32,10,.55);font-weight:600}
 .note .au .x{margin-left:auto;border:0;background:none;color:rgba(40,32,10,.45);font-size:15px;line-height:1;padding:0 3px;cursor:pointer;border-radius:4px}
 .note .au .x:hover{color:#b3261e;background:rgba(255,255,255,.5)}
+/* 메모 고치기(✎): 내용·기한을 그 자리에서 바꾼다 */
+.postit .note .au .acts{margin-left:auto;display:flex;align-items:center;gap:1px}
+.postit .note .au .acts .x{margin-left:0;min-height:0;padding:0 4px}
+.postit .note .au .pen{border:0;background:none;color:rgba(40,32,10,.62);font-size:14px;line-height:1;padding:0 5px;cursor:pointer;border-radius:4px;min-height:0}
+.postit .note .au .pen:hover{color:#0b4a70;background:rgba(255,255,255,.6)}
+.postit .note .au .ed{font-size:9.5px;font-weight:700;color:rgba(40,32,10,.42);letter-spacing:-.2px}
+.postit .note.editing{padding:8px 9px 7px;transform:none!important}
+.postit .note.editing:hover{transform:none!important;box-shadow:0 3px 9px rgba(90,70,10,.2)}
+.postit .note.editing textarea{min-height:44px;border-style:solid;border-color:#cbb470;background:#fffdf7}
+.postit .note.editing .pi-row{gap:6px}
+.postit .note.editing .pi-row .btn{padding:4px 9px;font-size:12px;margin-left:0}
+.postit .note.editing .pi-row .btn.primary{margin-left:auto}
+.postit .note .due{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:700;color:#0b4a70;background:rgba(255,255,255,.72);border:1px solid rgba(11,74,112,.18);border-radius:9px;padding:1px 7px;letter-spacing:-.1px}
+.postit .note .due.soon{color:#8a3b00;background:#ffe9d2;border-color:rgba(138,59,0,.22)}
+.postit .pi-due{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.postit .pi-due label{font-size:11.5px;color:#6b5b28;font-weight:700;white-space:nowrap}
+.postit .pi-due input[type=date]{flex:1;min-width:118px;min-height:0;padding:3px 6px;font-size:12px;border:1px solid #d9c37f;background:#fffdf0;border-radius:7px;color:#2b2517}
+.postit .pi-due span{font-size:10.5px;color:#8a7a45;white-space:nowrap}
+.pi-chk.off{opacity:.55}
+.postit .pi-hint{font-size:10.5px;color:#8a7a45;line-height:1.45;margin-top:6px}
 .postit form{margin-top:4px}
 .postit textarea{width:100%;border:1px dashed #d9c37f;background:#fffdf0;border-radius:8px;padding:7px 8px;font-size:13px;min-height:52px;resize:vertical;color:#2b2517}
 .postit textarea:focus{outline:0;border-style:solid;border-color:#c9a94f;box-shadow:0 0 0 3px rgba(201,169,79,.18)}
@@ -444,7 +486,6 @@ td .org{font-size:12px;color:var(--sub);display:block}
 nav button .lbs{display:none}
 @media(max-width:1180px){
   nav{width:166px}
-  .postit{width:210px;margin-left:12px}
 }
 @media(max-width:980px){
   .wrap{flex-direction:column;align-items:stretch}
@@ -514,7 +555,7 @@ nav button .lbs{display:none}
   .tile b{font-size:23px}
   .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .quick input[name=title],.quick button{grid-column:1/-1}
-  input[type=text],input[type=date],input[type=search],select,textarea{font-size:16px;min-height:44px}
+  input[type=text],input[type=date],input[type=time],input[type=search],select,textarea{font-size:16px;min-height:44px}
   .btn{min-height:40px}
   .btn.sm{min-height:34px;padding:5px 11px}
   .cols{grid-template-columns:1fr}
@@ -538,17 +579,29 @@ nav button .lbs{display:none}
   .tbl.sub tr.over td:first-child,.tbl.sub tr.today td:first-child{box-shadow:none}
   .tbl.sub tr.over{border-left-color:var(--red)}
   .tbl.sub tr.today{border-left-color:var(--orange)}
-  .cal .d{min-height:58px;padding:3px}
-  .cal .ev{font-size:0;height:5px;padding:0;margin-top:2px;border-radius:3px;border:0;background:var(--gray)}
-  .cal .ev.over{background:var(--red)}
-  .cal .ev.today{background:var(--orange)}
-  .cal .ev.soon{background:#c9a100}
-  .cal .ev.done{background:var(--green)}
-  .cal .ev.ab{background:var(--green);font-size:0}
-  .cal .ev.ab.b1{background:var(--blue)}
-  .cal .ev.ab.b2{background:#c9a100}
-  .cal .more{font-size:9.5px}
+  .cal .d{min-height:64px;padding:3px 2px}
+  .cal .ev{font-size:9.5px;line-height:12px;height:auto;padding:0 2px 0 3px;margin-top:2px;border-radius:3px;border:0;border-left:2px solid var(--gray);background:var(--graybg);color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal .ev b{display:none}
+  .cal .ev.over{background:var(--redbg);border-left-color:var(--red)}
+  .cal .ev.today{background:var(--orangebg);border-left-color:var(--orange)}
+  .cal .ev.soon{background:var(--amberbg);border-left-color:#c9a100}
+  .cal .ev.done{opacity:.55}
+  .cal .d{--pd:2px}
+  .cal .bd{height:12px}
+  .cal .bd .bt{font-size:9px;line-height:10px;height:10px;padding-right:3px}
+  .cal .bd .bb{height:4px;min-width:8px}
+  .cal .d .dh{gap:3px;height:15px}
   .cal .d .num{font-size:11.5px}
+  .cal .d .abx{font-size:0;gap:0}
+  .cal .d .abx b,.cal .d .abx small,.cal .d .abx i,.cal .d .abx .nx{display:none}
+  .cal .d .abx::before{width:8px;height:5px;border-radius:3px}
+  .cal .d .absx{text-overflow:clip}
+  table.wk{min-width:500px}
+  table.wk th,table.wk td{padding:5px 3px}
+  table.wk td{min-width:58px}
+  table.wk td .ab{font-size:11.5px;padding:2px 4px}
+  table.wk td:first-child,table.wk th:first-child{padding-left:6px}
+  .xscroll{max-width:100%;border-radius:10px}
   .dist .r{grid-template-columns:84px 1fr 40px;font-size:12.5px}
   .msg .hd .tm{margin-left:0;flex-basis:100%}
   dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}
@@ -563,6 +616,94 @@ nav button .lbs{display:none}
   .foot-note{padding:12px 14px}
 }
 
+/* ───── 업무 색: 고른 색을 카드·목록·달력에 표시(기한 상태 색보다 우선) ───── */
+.cdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tc);margin-right:7px;vertical-align:1px;box-shadow:0 0 0 1px rgba(20,30,50,.18)}
+.card.hasc{border-left-color:var(--tc)}
+.mini.hasc{border-left-color:var(--tc)}
+.tbl tr.hasc td:first-child{box-shadow:inset 3px 0 0 var(--tc)}
+.cal .bd.hasc{--bc:var(--tc)}
+.cal .ev.hasc{border-left-color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,var(--card))}
+.ds-item.hasc{background:color-mix(in srgb,var(--tc) 12%,var(--card));border-left-color:var(--tc)}
+.ds-item.hasc:hover{background:color-mix(in srgb,var(--tc) 20%,var(--card))}
+.c-top .tmtag{font-size:11.5px;font-weight:700;color:var(--sub);background:var(--graybg);border-radius:6px;padding:0 6px;align-self:center}
+[data-theme=dark] .cdot{box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+[data-theme=dark] .cal .bd.hasc{--bc:color-mix(in srgb,var(--tc) 82%,#fff)}
+[data-theme=dark] .cal .ev.hasc{background:color-mix(in srgb,var(--tc) 34%,var(--card))}
+[data-theme=dark] .ds-item.hasc{background:color-mix(in srgb,var(--tc) 26%,var(--card))}
+[data-theme=dark] .ds-item.hasc:hover{background:color-mix(in srgb,var(--tc) 34%,var(--card))}
+/* ===== 날짜 확대 시트(그날 일정 크게 보기) ===== */
+#dayDlg{width:min(520px,94vw);max-width:520px}
+#dayDlg .in{padding:18px 20px;max-height:86vh;overflow:auto}
+.ds-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:2px}
+.ds-title{flex:1;min-width:0}
+.ds-head h2{margin:0;font-size:20px;line-height:1.3;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ds-head h2 small{font-size:14px;color:var(--sub);font-weight:600}
+.ds-sub{font-size:12.5px;color:var(--sub);margin:3px 0 0}
+.ds-nav{display:flex;gap:4px;flex:none}
+.ds-nav .btn{padding:5px 9px;min-height:0;font-size:12.5px}
+.ds-sec{margin-top:14px}
+.ds-sec>h3{font-size:12.5px;color:var(--sub);margin:0 0 6px;display:flex;align-items:center;gap:6px;font-weight:700}
+.ds-sec>h3 .n{background:var(--graybg);border-radius:9px;padding:0 6px;font-size:11px}
+.ds-item{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;border:0;border-left:4px solid var(--gray);background:var(--bg);border-radius:10px;padding:9px 10px;color:var(--ink);font:inherit;cursor:pointer;line-height:1.4}
+.ds-item+.ds-item{margin-top:6px}
+.ds-item:hover{background:var(--graybg)}
+.ds-item.over{border-left-color:var(--red)}
+.ds-item.today{border-left-color:var(--orange)}
+.ds-item.soon{border-left-color:#c9a100}
+.ds-item.done{opacity:.6}
+.ds-item.done .ds-t{text-decoration:line-through}
+.ds-item .tm{font-size:12px;min-width:44px;margin-right:0;line-height:1.6;color:var(--sub);font-weight:700}
+.ds-body{flex:1;min-width:0}
+.ds-t{display:block;font-size:15.5px;font-weight:700;line-height:1.4;word-break:break-word;overflow-wrap:anywhere}
+.ds-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:5px;font-size:12.5px;color:var(--sub)}
+.ds-m .chip{font-size:11.5px;padding:1px 7px}
+.ds-empty{font-size:13.5px;color:var(--sub);padding:2px 0}
+.ds-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.ds-actions .btn{flex:1 1 auto;text-align:center}
+.wk-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wk-hint{display:none}
+@media(max-width:820px){
+  main{width:100%;min-width:0}
+  .wk-head{flex-wrap:wrap;gap:6px}
+  .wk-hint{display:block;font-size:12px;color:var(--sub);margin:0 0 4px}
+  #dayDlg{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}
+  #dayDlg .in{max-height:88vh;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+  .ds-item{padding:11px 10px}
+  .ds-t{font-size:16px}
+  .cal .ev.hasc{background:color-mix(in srgb,var(--tc) 16%,var(--card));border-left-color:var(--tc)}
+  .tbl tr.hasc{border-left-color:var(--tc)}
+  .tbl tr.hasc td:first-child{box-shadow:none}
+  /* ── 폰 화면 포스트잇: 화면 폭 안에 꽉 차게, 적는 칸·전체 폭 버튼을 목록 위로 ── */
+  .wrap{flex-wrap:nowrap;width:100%;max-width:100%;min-width:0;overflow-x:clip}
+  .postit{width:100%;max-width:100%;min-width:0;flex-basis:auto;box-sizing:border-box;order:2;margin:10px 0 12px}
+  .postit,.postit *{box-sizing:border-box}
+  .postit .pi-body,.postit .pi-sec,.postit .pi-head,.postit form{width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
+  .postit .pi-head{gap:6px}
+  .postit .pi-sub{margin-left:auto}
+  .postit .pi-toggle{min-height:30px;padding:4px 10px}
+  .postit .note{transform:none;max-width:100%;overflow-wrap:anywhere}
+  .postit .note .au{flex-wrap:wrap;row-gap:2px}
+  .postit .note .au .x{min-height:24px;min-width:24px}
+  .postit .note .au .pen{min-height:28px;min-width:28px;font-size:15px;padding:0 6px}
+  .postit .note.editing .pi-row{flex-wrap:nowrap;gap:8px}
+  .postit .note.editing .pi-row .btn{flex:1 1 0;width:auto;min-height:40px;padding:8px 10px;font-size:14.5px}
+  .postit .note.editing .pi-row .btn.primary{margin-left:0}
+  .postit textarea{width:100%;max-width:100%;min-width:0;font-size:16px;min-height:64px}
+  .postit .pi-row{flex-wrap:wrap;gap:8px 10px;width:100%;min-width:0}
+  .postit .pi-chk{min-height:32px;font-size:13px;flex:0 1 auto;min-width:0}
+  .postit .pi-chk input{width:18px;height:18px;flex:none}
+  .postit .pi-row .btn{flex:1 1 100%;width:100%;margin-left:0;min-height:44px;padding:10px 14px;font-size:15px;border-radius:10px}
+  .postit .pi-due{gap:6px 8px;width:100%;min-width:0}
+  .postit .pi-due label{flex:none}
+  .postit .pi-due input[type=date]{flex:1 1 120px;width:100%;min-width:0;max-width:100%;min-height:38px;font-size:14px;padding:5px 8px}
+  .postit .pi-due span{flex:1 1 100%;white-space:normal;line-height:1.4}
+  .postit .pi-hint{font-size:11.5px;overflow-wrap:anywhere}
+  .postit .pi-empty{overflow-wrap:anywhere}
+  .postit .pi-body{display:flex;flex-direction:column}
+  .postit #noteForm{order:-1;margin:2px 0 12px;padding-bottom:10px;border-bottom:1px dashed #e3ce92}
+  .postit .pi-sec:first-of-type h5{margin-top:2px}
+}
+
 </style>
 </head>
 <body>
@@ -573,7 +714,7 @@ nav button .lbs{display:none}
   <b>데모 화면</b><span class="sep">·</span><span class="dm">실제 데이터가 아닙니다</span>
   <span class="sep">·</span><span class="dm dm2">가상의 샘플 데이터로만 동작합니다</span>
   <span class="grow"></span>
-  <span class="tag">파일 하나로 실행 · 2026.12.10 샘플</span>
+  <span class="tag">파일 하나로 실행 · 2026.12.21 샘플</span>
 </div>
 
 <!-- ① 인트로: 실제 앱의 로그인 화면을 닮은 첫 화면 -->
@@ -643,6 +784,7 @@ nav button .lbs{display:none}
 </div>
 
 <dialog id="dlg"></dialog>
+<dialog id="dayDlg"><div class="in" id="dayIn"></div></dialog>
 <div id="toasts"></div>
 
 <script>
@@ -650,7 +792,7 @@ nav button .lbs{display:none}
    · 실제 팀원 실명·연락처·업무 데이터와 무관합니다.
    · 이 파일은 화면을 그리기 위한 예시값일 뿐이며, 어떤 서버로도 전송되지 않습니다. */
 window.DEMO_DATA = {
-  baseDate: '2026-12-10',
+  baseDate: '2026-12-21',
   org: '수원도시공사 장안구민회관',
 
   programs: [
@@ -672,81 +814,106 @@ window.DEMO_DATA = {
     { name: '한지훈', role: '주임', label: '한지훈 주임', field: '행정·성과자료' }
   ],
 
-  /* 업무 25건 — 상태: 대기 / 진행중 / 완료 / 지연, 우선순위: 높음 / 보통 / 낮음 */
+  /* 업무 40건 — 상태: 대기 / 진행중 / 완료 / 지연, 우선순위: 높음 / 보통 / 낮음
+     · start(시작일)가 due(종료일)보다 앞서면 달력에 가로 색 띠(연속 업무)로 표시됩니다.
+     · color는 업무 색(카드·목록·달력에 선명하게 표시), time은 시각 표시용입니다. */
   tasks: [
-    { id:'t01', title:'2027년 1분기 문화강좌 모집 요강 확정', owner:'이서연 대리', program:'문화강좌', due:'2026-12-11', status:'진행중', priority:'높음', note:'수강료표·강사료 반영. 12/14 등록 시작 전 홈페이지 게시.' },
-    { id:'t02', title:'11월 문화강좌 수강생 환불 3건 처리', owner:'이서연 대리', program:'문화강좌', due:'2026-12-10', status:'진행중', priority:'보통', note:'결제대행 취소 확인 후 정산서에 반영.' },
-    { id:'t03', title:'겨울방학 특강 강사 섭외 현황 정리', owner:'이서연 대리', program:'문화강좌', due:'2026-12-18', status:'대기', priority:'보통', note:'어린이 코딩·미술 2과목 확정, 1과목 협의 중.' },
-    { id:'t04', title:'12월 강의실 배정표 갱신', owner:'이서연 대리', program:'문화강좌', due:'2026-12-09', status:'완료', priority:'보통', note:'' },
-    { id:'t05', title:'12월 강사 수당 지급 목록 제출', owner:'이서연 대리', program:'문화강좌', due:'2026-12-08', status:'완료', priority:'보통', note:'' },
-    { id:'t06', title:'2027년 1분기 강사료 지급 내역 검토', owner:'김민수 팀장', program:'문화강좌', due:'2026-12-24', status:'대기', priority:'높음', note:'강사별 시수·단가 대조 후 결재.' },
-    { id:'t07', title:'생활체육 신규강사 3명 위촉 계약서 작성', owner:'박준호 대리', program:'생활체육', due:'2026-12-12', status:'진행중', priority:'높음', note:'요가·라인댄스·에어로빅 각 1명.' },
-    { id:'t08', title:'요가·필라테스 시간표 조정안 확정', owner:'박준호 대리', program:'생활체육', due:'2026-12-16', status:'대기', priority:'보통', note:'오전반 대기자가 많아 1개 반 증설 검토.' },
-    { id:'t09', title:'12월 생활체육 안전점검 일지 취합', owner:'박준호 대리', program:'생활체육', due:'2026-12-15', status:'대기', priority:'보통', note:'' },
-    { id:'t10', title:'밸리댄스 강사료 정산 마무리(4월분까지)', owner:'김민수 팀장', program:'생활체육', due:'2026-12-08', status:'지연', priority:'높음', note:'강사 협의 결과 회신을 기다리는 중.' },
-    { id:'t11', title:'수영 신규접수(12/24 시작) 사전 준비', owner:'최유진 대리', program:'수영', due:'2026-12-22', status:'진행중', priority:'높음', note:'온라인 동시접속 테스트를 12/22 오후에 진행.' },
-    { id:'t12', title:'수영장 수질검사 일지 12월분 결재', owner:'최유진 대리', program:'수영', due:'2026-12-19', status:'대기', priority:'보통', note:'' },
-    { id:'t13', title:'수영 강사 12월 근무표 확정', owner:'최유진 대리', program:'수영', due:'2026-12-10', status:'완료', priority:'보통', note:'' },
-    { id:'t14', title:'스쿼시 회원권 만료자 갱신 안내 발송', owner:'박준호 대리', program:'스쿼시', due:'2026-12-14', status:'진행중', priority:'보통', note:'대상 27명, 문자 발송 후 미응답자 개별 연락.' },
-    { id:'t15', title:'스쿼시 코트 조명 점검 요청', owner:'정다현 주임', program:'스쿼시', due:'2026-12-17', status:'대기', priority:'보통', note:'2번 코트 깜빡임 발생.' },
-    { id:'t16', title:'몸짱 프로젝트 결과발표 자료 마감', owner:'한지훈 주임', program:'헬스', due:'2026-12-10', status:'진행중', priority:'높음', note:'참여자 32명 인바디 변화량 정리, 오늘 12시 공유.' },
-    { id:'t17', title:'몸짱 프로젝트 참여자 만족도 조사', owner:'정다현 주임', program:'헬스', due:'2026-12-21', status:'대기', priority:'보통', note:'' },
-    { id:'t18', title:'헬스장 기구 12월 정기 안전점검', owner:'정다현 주임', program:'헬스', due:'2026-12-12', status:'대기', priority:'높음', note:'런닝머신 4대 벨트 장력 확인.' },
-    { id:'t19', title:'사물함 자물쇠 구매 품의', owner:'정다현 주임', program:'시설·대관', due:'2026-12-11', status:'진행중', priority:'높음', note:'마스터키 지원 전자식 번호키 견적 2곳 비교.' },
-    { id:'t20', title:'12월 대관 신청 건 정산', owner:'최유진 대리', program:'시설·대관', due:'2026-12-09', status:'지연', priority:'보통', note:'대관 12건 중 2건 정산 누락.' },
-    { id:'t21', title:'시설 겨울철 동파 방지 점검', owner:'한지훈 주임', program:'시설·대관', due:'2026-12-15', status:'대기', priority:'높음', note:'옥상 배관·외부 수도 밸브 보온 상태.' },
-    { id:'t22', title:'연말 소방 정기점검 입회', owner:'한지훈 주임', program:'시설·대관', due:'2026-12-09', status:'완료', priority:'보통', note:'' },
-    { id:'t23', title:'2026년 성과공유회 자료 최종 점검', owner:'김민수 팀장', program:'성과보고', due:'2026-12-15', status:'진행중', priority:'높음', note:'12/16 14:00 성과공유회. 발표 리허설 포함.' },
-    { id:'t24', title:'2026년 이용인원·대관 실적 확정치 정리', owner:'한지훈 주임', program:'성과보고', due:'2026-12-14', status:'진행중', priority:'높음', note:'3분기 누계 기준으로 표 정리 후 확인 요청.' },
-    { id:'t25', title:'2027년 주요업무계획 초안 작성', owner:'김민수 팀장', program:'성과보고', due:'2026-12-31', status:'대기', priority:'높음', note:'' }
+    /* ── 연속 업무(시작일~종료일) 8건 ── */
+    { id:'t01', title:'2027년 1분기 문화강좌 모집 요강 확정', owner:'이서연 대리', program:'문화강좌', start:'2026-12-14', due:'2026-12-23', status:'진행중', priority:'높음', color:'#1d4ed8', note:'수강료표·강사료 반영. 23일 최종 확정해 홈페이지에 게시.' },
+    { id:'t02', title:'2026년 성과공유회 자료 준비·리허설', owner:'김민수 팀장', program:'성과보고', start:'2026-12-15', due:'2026-12-22', status:'진행중', priority:'높음', color:'#6d28d9', note:'12/22 14:00 리허설. 발표 자료는 23일 오전까지 최종 취합.' },
+    { id:'t03', title:'수영 신규접수 사전 준비·동시접속 점검', owner:'최유진 대리', program:'수영', start:'2026-12-18', due:'2026-12-24', status:'진행중', priority:'높음', color:'#0e7490', note:'12/24 09:00 온라인 접수 오픈. 22일 14시 동시접속 테스트.' },
+    { id:'t04', title:'연말 시설 안전 특별점검', owner:'한지훈 주임', program:'시설·대관', start:'2026-12-21', due:'2026-12-25', status:'진행중', priority:'높음', color:'#b45309', note:'옥상 배관·외부 수도 밸브·비상구 보온 상태 점검.' },
+    { id:'t05', title:'겨울방학 특강 모집·안내문 배포', owner:'이서연 대리', program:'문화강좌', start:'2026-12-22', due:'2026-12-26', status:'대기', priority:'보통', color:'#15803d', note:'어린이 코딩·미술 2과목 확정, 안내문 시안 22일 검토.' },
+    { id:'t06', title:'헬스장 기구 연말 정기 안전점검', owner:'정다현 주임', program:'헬스', start:'2026-12-23', due:'2026-12-27', status:'대기', priority:'보통', color:'#b91c1c', note:'런닝머신 4대 벨트 장력 확인.' },
+    { id:'t07', title:'12월 대관 신청 건 정산', owner:'최유진 대리', program:'시설·대관', start:'2026-12-14', due:'2026-12-18', status:'지연', priority:'보통', color:'#be185d', note:'대관 12건 중 2건 정산 누락.' },
+    { id:'t08', title:'2027년 주요업무계획 초안 작성', owner:'김민수 팀장', program:'성과보고', start:'2026-12-28', due:'2026-12-31', status:'대기', priority:'높음', color:'#475569', note:'사업별 추진계획·예산 요구서 연계.' },
+
+    /* ── 지난 하루 업무(완료 6건 · 지연 2건) ── */
+    { id:'t09', title:'12월 강의실 배정표 갱신', owner:'이서연 대리', program:'문화강좌', due:'2026-12-14', status:'완료', priority:'보통', note:'' },
+    { id:'t10', title:'12월 생활체육 안전점검 일지 취합', owner:'박준호 대리', program:'생활체육', due:'2026-12-15', status:'완료', priority:'보통', note:'' },
+    { id:'t11', title:'스쿼시 코트 조명 점검 요청', owner:'정다현 주임', program:'스쿼시', due:'2026-12-16', status:'완료', priority:'보통', note:'2번 코트 깜빡임 발생.' },
+    { id:'t12', title:'12월 강사 수당 지급 목록 제출', owner:'이서연 대리', program:'문화강좌', due:'2026-12-17', status:'완료', priority:'보통', note:'' },
+    { id:'t13', title:'12월 대관 현황 중간 보고', owner:'최유진 대리', program:'시설·대관', due:'2026-12-17', status:'완료', priority:'보통', note:'' },
+    { id:'t14', title:'연말 소방 정기점검 입회', owner:'한지훈 주임', program:'시설·대관', due:'2026-12-18', status:'완료', priority:'보통', note:'' },
+    { id:'t15', title:'밸리댄스 강사료 정산 마무리(4월분까지)', owner:'김민수 팀장', program:'생활체육', due:'2026-12-18', status:'지연', priority:'높음', note:'강사 협의 결과 회신을 기다리는 중.' },
+    { id:'t16', title:'11월 문화강좌 수강생 환불 3건 처리', owner:'이서연 대리', program:'문화강좌', due:'2026-12-18', status:'지연', priority:'보통', note:'결제대행 취소 확인 후 정산서에 반영.' },
+
+    /* ── 오늘(12/21) ── */
+    { id:'t17', title:'몸짱 프로젝트 결과발표 자료 마감', owner:'한지훈 주임', program:'헬스', due:'2026-12-21', time:'12:00', status:'진행중', priority:'높음', note:'참여자 32명 인바디 변화량 정리, 오늘 12시 공유.' },
+    { id:'t18', title:'사물함 자물쇠 구매 품의', owner:'정다현 주임', program:'시설·대관', due:'2026-12-21', status:'진행중', priority:'높음', note:'마스터키 지원 전자식 번호키 견적 2곳 비교.' },
+    { id:'t19', title:'생활체육 시간표 조정안 확정', owner:'박준호 대리', program:'생활체육', due:'2026-12-21', status:'진행중', priority:'보통', color:'#15803d', note:'오전반 대기자가 많아 1개 반 증설 검토.' },
+    { id:'t40', title:'성과공유회 발표 자료 1차 취합', owner:'한지훈 주임', program:'성과보고', due:'2026-12-21', status:'완료', priority:'보통', note:'1차 취합 완료. 23일 오전 최종본 예정.' },
+
+    /* ── 이번 주(12/22~12/27) ── */
+    { id:'t20', title:'수영 신규접수 동시접속 테스트', owner:'최유진 대리', program:'수영', due:'2026-12-22', time:'14:00', status:'진행중', priority:'높음', note:'온라인 접수 동시접속 테스트 14:00 진행.' },
+    { id:'t21', title:'2026년 이용인원·대관 실적 확정치 정리', owner:'한지훈 주임', program:'성과보고', due:'2026-12-22', status:'진행중', priority:'높음', color:'#6d28d9', note:'3분기 누계 기준으로 표 정리 후 확인 요청.' },
+    { id:'t22', title:'겨울방학 특강 안내문 시안 검토', owner:'이서연 대리', program:'문화강좌', due:'2026-12-22', time:'10:00', status:'대기', priority:'보통', note:'어린이 코딩·미술 2과목 확정, 1과목 협의 중.' },
+    { id:'t23', title:'시설 겨울철 동파 방지 점검', owner:'한지훈 주임', program:'시설·대관', due:'2026-12-23', time:'09:30', status:'대기', priority:'높음', note:'옥상 배관·외부 수도 밸브 보온 상태.' },
+    { id:'t24', title:'2027년 1분기 강사료 지급 내역 검토', owner:'김민수 팀장', program:'문화강좌', due:'2026-12-23', status:'대기', priority:'높음', note:'강사별 시수·단가 대조 후 결재.' },
+    { id:'t25', title:'헬스장 이용 만족도 조사 시작', owner:'정다현 주임', program:'헬스', due:'2026-12-23', status:'대기', priority:'보통', note:'' },
+    { id:'t26', title:'수영 신규접수 온라인 오픈', owner:'최유진 대리', program:'수영', due:'2026-12-24', time:'09:00', status:'대기', priority:'높음', note:'온라인 접수 09:00 오픈, 동시접속 모니터링.' },
+    { id:'t27', title:'12월 수영장 수질검사 일지 결재', owner:'최유진 대리', program:'수영', due:'2026-12-24', status:'대기', priority:'보통', note:'' },
+    { id:'t28', title:'12월 강사료 지급 내역 취합', owner:'이서연 대리', program:'문화강좌', due:'2026-12-24', status:'대기', priority:'보통', note:'' },
+    { id:'t29', title:'겨울방학 특강 접수 시작', owner:'이서연 대리', program:'문화강좌', due:'2026-12-25', status:'대기', priority:'보통', note:'' },
+
+    /* ── 다음 주 이후(12/28~1월) ── */
+    { id:'t30', title:'연말 시설물 유지보수 내역 정리', owner:'한지훈 주임', program:'시설·대관', due:'2026-12-28', status:'대기', priority:'보통', note:'' },
+    { id:'t31', title:'2027년 예산 요구서 검토 회의', owner:'김민수 팀장', program:'성과보고', due:'2026-12-28', time:'10:00', status:'대기', priority:'높음', note:'사업별 산출근거 첨부.' },
+    { id:'t32', title:'연말 안전교육 이수 현황 취합', owner:'정다현 주임', program:'헬스', due:'2026-12-28', status:'대기', priority:'보통', note:'' },
+    { id:'t33', title:'12월 성과지표(KPI) 입력', owner:'김민수 팀장', program:'성과보고', due:'2026-12-29', status:'대기', priority:'높음', note:'지표 7개 입력 완료 필요.' },
+    { id:'t34', title:'12월 업무추진 실적 정리', owner:'한지훈 주임', program:'성과보고', due:'2026-12-30', status:'대기', priority:'높음', note:'' },
+    { id:'t35', title:'4분기 고객만족도 조사 결과 취합', owner:'박준호 대리', program:'생활체육', due:'2026-12-30', status:'대기', priority:'보통', note:'' },
+    { id:'t36', title:'2026년 결산 자료(수입·지출) 마감', owner:'한지훈 주임', program:'성과보고', due:'2026-12-31', status:'대기', priority:'높음', note:'12월 확정치 반영.' },
+    { id:'t37', title:'12월 월간 실적보고 초안 작성', owner:'김민수 팀장', program:'성과보고', due:'2026-12-31', status:'대기', priority:'높음', note:'실적·계획 각 1장.' },
+    { id:'t38', title:'2027년 1분기 개강 준비 점검', owner:'이서연 대리', program:'문화강좌', due:'2027-01-04', status:'대기', priority:'보통', note:'' },
+    { id:'t39', title:'수영 신규반 개강 안내 발송', owner:'최유진 대리', program:'수영', due:'2027-01-05', status:'대기', priority:'보통', note:'' }
   ],
 
   /* 휴가·부재 7건 */
   absences: [
-    { id:'a1', owner:'이서연 대리', kind:'휴가', start:'2026-12-11', end:'2026-12-11', part:'종일', note:'연차' },
-    { id:'a2', owner:'박준호 대리', kind:'휴가', start:'2026-12-12', end:'2026-12-12', part:'오후', note:'반차' },
-    { id:'a3', owner:'최유진 대리', kind:'출장', start:'2026-12-15', end:'2026-12-16', part:'종일', note:'수원시청 수영장 운영 협의' },
-    { id:'a4', owner:'정다현 주임', kind:'휴가', start:'2026-12-18', end:'2026-12-18', part:'오전', note:'반차' },
-    { id:'a5', owner:'한지훈 주임', kind:'휴가', start:'2026-12-22', end:'2026-12-23', part:'종일', note:'연차' },
-    { id:'a6', owner:'김민수 팀장', kind:'외출', start:'2026-12-24', end:'2026-12-24', part:'시간', tStart:'14:00', tEnd:'17:00', note:'성과공유회 사전 답사' },
-    { id:'a7', owner:'정다현 주임', kind:'외출', start:'2026-12-10', end:'2026-12-10', part:'시간', tStart:'10:00', tEnd:'12:00', note:'헬스장 기구 점검 업체 현장 확인' }
+    { id:'a1', owner:'정다현 주임', kind:'휴가', start:'2026-12-21', end:'2026-12-21', part:'오전', note:'반차' },
+    { id:'a2', owner:'이서연 대리', kind:'휴가', start:'2026-12-22', end:'2026-12-22', part:'종일', note:'연차' },
+    { id:'a3', owner:'김민수 팀장', kind:'외출', start:'2026-12-22', end:'2026-12-22', part:'시간', tStart:'15:00', tEnd:'17:00', note:'성과공유회 리허설 장소 사전 답사' },
+    { id:'a4', owner:'박준호 대리', kind:'휴가', start:'2026-12-23', end:'2026-12-23', part:'오후', note:'반차' },
+    { id:'a5', owner:'한지훈 주임', kind:'외출', start:'2026-12-23', end:'2026-12-23', part:'시간', tStart:'14:00', tEnd:'16:00', note:'소방 점검 업체 현장 확인' },
+    { id:'a6', owner:'최유진 대리', kind:'출장', start:'2026-12-24', end:'2026-12-25', part:'종일', note:'수원시청 수영장 운영 협의' },
+    { id:'a7', owner:'한지훈 주임', kind:'휴가', start:'2026-12-28', end:'2026-12-29', part:'종일', note:'연차' }
   ],
 
   /* 팀 메시지 5건 */
   messages: [
-    { id:'m1', from:'김민수 팀장', to:'전체', scope:'team', at:'2026-12-10 08:12', text:'12/16 성과공유회 자료는 15일 오전까지 취합 부탁합니다. 발표 리허설은 15일 15시에 하겠습니다.' },
-    { id:'m2', from:'한지훈 주임', to:'전체', scope:'team', at:'2026-12-10 09:20', text:'몸짱 프로젝트 결과발표 자료 12시까지 공유합니다. 인바디 변화량 표 확인 부탁드립니다.' },
-    { id:'m3', from:'최유진 대리', to:'김민수 팀장', scope:'dm', at:'2026-12-10 07:48', text:'수영 신규접수 12/24 09시 오픈 준비 중입니다. 동시접속 테스트는 22일 오후에 진행하겠습니다.' },
-    { id:'m4', from:'정다현 주임', to:'김민수 팀장', scope:'dm', at:'2026-12-09 17:32', text:'사물함 자물쇠 견적 2곳 받았습니다. 전자식 번호키가 마스터키를 지원해서 이쪽으로 품의 올리겠습니다.' },
-    { id:'m5', from:'이서연 대리', to:'전체', scope:'team', at:'2026-12-09 16:05', text:'12월 강사 수당 지급 목록 제출 완료했습니다. 1분기 모집 요강은 11일까지 마무리하겠습니다.' }
+    { id:'m1', from:'김민수 팀장', to:'전체', scope:'team', at:'2026-12-21 08:05', text:'12/22 14:00 성과공유회 리허설 있습니다. 발표 자료는 23일 오전까지 최종 취합 부탁합니다.' },
+    { id:'m2', from:'한지훈 주임', to:'전체', scope:'team', at:'2026-12-21 08:30', text:'몸짱 프로젝트 결과발표 자료 오늘 12시까지 공유합니다. 인바디 변화량 표 확인 부탁드립니다.' },
+    { id:'m3', from:'최유진 대리', to:'김민수 팀장', scope:'dm', at:'2026-12-21 07:50', text:'수영 신규접수 12/24 09시 오픈 준비 중입니다. 동시접속 테스트는 22일 14시에 진행하겠습니다.' },
+    { id:'m4', from:'정다현 주임', to:'김민수 팀장', scope:'dm', at:'2026-12-20 17:32', text:'사물함 자물쇠 견적 2곳 받았습니다. 전자식 번호키가 마스터키를 지원해서 이쪽으로 품의 올리겠습니다.' },
+    { id:'m5', from:'이서연 대리', to:'전체', scope:'team', at:'2026-12-19 16:05', text:'겨울방학 특강 강사 3명 확정되었습니다. 모집 요강과 안내문은 23일까지 마무리하겠습니다.' }
   ],
 
   notices: [
-    '12/16(수) 14:00 성과공유회 — 전 직원 참석, 발표 자료는 15일 오전 취합',
-    '12/24(목) 수영 신규접수 시작 — 온라인 접수 동시접속 대비'
+    '12/22(화) 14:00 성과공유회 리허설 · 12/24(목) 09:00 수영 신규접수 온라인 오픈'
   ],
 
   /* 본부(상위기관) 제출 관리 20건 — 상태: 미제출 / 제출 / 보완요청 / 완료 */
   submissions: [
-    { id:'s01', title:'12월 월간 실적보고', org:'본부 운영지원부', owner:'김민수 팀장', due:'2026-12-12', status:'미제출', note:'월간업무보고 양식, 실적·계획 각 1장' },
-    { id:'s02', title:'11월 대관 정산 결과', org:'본부 시설안전부', owner:'최유진 대리', due:'2026-12-04', status:'미제출', note:'대관 12건 정산서 첨부' },
-    { id:'s03', title:'4분기 예산집행 내역', org:'본부 경영지원부', owner:'김민수 팀장', due:'2026-12-09', status:'보완요청', note:'집행 사유 증빙 보완 요청' },
-    { id:'s04', title:'12월 안전점검 결과', org:'본부 안전관리부', owner:'한지훈 주임', due:'2026-12-08', status:'제출', note:'' },
-    { id:'s05', title:'연말 시설 안전 특별점검 결과', org:'본부 안전관리부', owner:'정다현 주임', due:'2026-12-07', status:'완료', note:'' },
-    { id:'s06', title:'12월 대관 현황 보고', org:'본부 시설안전부', owner:'최유진 대리', due:'2026-12-10', status:'미제출', note:'월말 대관 일정 포함' },
-    { id:'s07', title:'2027년 1분기 강좌 운영계획', org:'본부 문화사업부', owner:'이서연 대리', due:'2026-12-11', status:'미제출', note:'강좌·강사·예산 편성표' },
-    { id:'s08', title:'12월 민원 처리 결과', org:'본부 고객지원부', owner:'정다현 주임', due:'2026-12-12', status:'미제출', note:'' },
-    { id:'s09', title:'12월 수영 강습 등록현황', org:'본부 문화사업부', owner:'최유진 대리', due:'2026-12-13', status:'미제출', note:'' },
-    { id:'s10', title:'12월 근태(휴가·출장) 보고', org:'본부 인사부', owner:'한지훈 주임', due:'2026-12-15', status:'미제출', note:'월말 정산 전 중간보고' },
-    { id:'s11', title:'2026년 수영장 수질관리 결과', org:'본부 시설안전부', owner:'최유진 대리', due:'2026-12-16', status:'미제출', note:'' },
-    { id:'s12', title:'생활체육 프로그램 운영실적', org:'본부 문화사업부', owner:'박준호 대리', due:'2026-12-17', status:'제출', note:'' },
-    { id:'s13', title:'12월 성과지표(KPI) 입력', org:'본부 경영기획부', owner:'김민수 팀장', due:'2026-12-18', status:'미제출', note:'지표 7개 입력 완료 필요' },
-    { id:'s14', title:'12월 시설물 유지보수 내역', org:'본부 시설안전부', owner:'한지훈 주임', due:'2026-12-19', status:'미제출', note:'' },
-    { id:'s15', title:'연말 안전교육 이수 현황', org:'본부 안전관리부', owner:'정다현 주임', due:'2026-12-22', status:'미제출', note:'' },
-    { id:'s16', title:'2027년 예산 요구서', org:'본부 경영지원부', owner:'김민수 팀장', due:'2026-12-23', status:'미제출', note:'사업별 산출근거 첨부' },
+    { id:'s01', title:'12월 월간 실적보고', org:'본부 운영지원부', owner:'김민수 팀장', due:'2026-12-24', status:'미제출', note:'월간업무보고 양식, 실적·계획 각 1장' },
+    { id:'s02', title:'11월 대관 정산 결과', org:'본부 시설안전부', owner:'최유진 대리', due:'2026-12-18', status:'미제출', note:'대관 12건 정산서 첨부' },
+    { id:'s03', title:'4분기 예산집행 내역', org:'본부 경영지원부', owner:'김민수 팀장', due:'2026-12-21', status:'보완요청', note:'집행 사유 증빙 보완 요청' },
+    { id:'s04', title:'12월 안전점검 결과', org:'본부 안전관리부', owner:'한지훈 주임', due:'2026-12-19', status:'제출', note:'' },
+    { id:'s05', title:'연말 시설 안전 특별점검 결과', org:'본부 안전관리부', owner:'정다현 주임', due:'2026-12-18', status:'완료', note:'' },
+    { id:'s06', title:'12월 대관 현황 보고', org:'본부 시설안전부', owner:'최유진 대리', due:'2026-12-22', status:'미제출', note:'월말 대관 일정 포함' },
+    { id:'s07', title:'2027년 1분기 강좌 운영계획', org:'본부 문화사업부', owner:'이서연 대리', due:'2026-12-23', status:'미제출', note:'강좌·강사·예산 편성표' },
+    { id:'s08', title:'12월 민원 처리 결과', org:'본부 고객지원부', owner:'정다현 주임', due:'2026-12-23', status:'미제출', note:'' },
+    { id:'s09', title:'12월 수영 강습 등록현황', org:'본부 문화사업부', owner:'최유진 대리', due:'2026-12-24', status:'미제출', note:'' },
+    { id:'s10', title:'12월 근태(휴가·출장) 보고', org:'본부 인사부', owner:'한지훈 주임', due:'2026-12-28', status:'미제출', note:'월말 정산 전 중간보고' },
+    { id:'s11', title:'2026년 수영장 수질관리 결과', org:'본부 시설안전부', owner:'최유진 대리', due:'2026-12-24', status:'미제출', note:'' },
+    { id:'s12', title:'생활체육 프로그램 운영실적', org:'본부 문화사업부', owner:'박준호 대리', due:'2026-12-22', status:'제출', note:'' },
+    { id:'s13', title:'12월 성과지표(KPI) 입력', org:'본부 경영기획부', owner:'김민수 팀장', due:'2026-12-29', status:'미제출', note:'지표 7개 입력 완료 필요' },
+    { id:'s14', title:'12월 시설물 유지보수 내역', org:'본부 시설안전부', owner:'한지훈 주임', due:'2026-12-28', status:'미제출', note:'' },
+    { id:'s15', title:'연말 안전교육 이수 현황', org:'본부 안전관리부', owner:'정다현 주임', due:'2026-12-26', status:'미제출', note:'' },
+    { id:'s16', title:'2027년 예산 요구서', org:'본부 경영지원부', owner:'김민수 팀장', due:'2026-12-30', status:'미제출', note:'사업별 산출근거 첨부' },
     { id:'s17', title:'12월 강사료 지급 내역', org:'본부 경영지원부', owner:'이서연 대리', due:'2026-12-24', status:'미제출', note:'' },
-    { id:'s18', title:'4분기 고객만족도 조사 결과', org:'본부 고객지원부', owner:'박준호 대리', due:'2026-12-28', status:'미제출', note:'' },
-    { id:'s19', title:'12월 업무추진 실적 및 1월 계획', org:'본부 운영지원부', owner:'김민수 팀장', due:'2026-12-30', status:'미제출', note:'' },
+    { id:'s18', title:'4분기 고객만족도 조사 결과', org:'본부 고객지원부', owner:'박준호 대리', due:'2026-12-30', status:'미제출', note:'' },
+    { id:'s19', title:'12월 업무추진 실적 및 1월 계획', org:'본부 운영지원부', owner:'김민수 팀장', due:'2026-12-31', status:'미제출', note:'' },
     { id:'s20', title:'2026년 결산 자료(수입·지출)', org:'본부 경영지원부', owner:'한지훈 주임', due:'2026-12-31', status:'미제출', note:'12월 확정치 반영' }
   ],
 
@@ -761,10 +928,11 @@ window.DEMO_DATA = {
     { key: 'course', name: '강좌검색', short: '강좌', url: 'https://sudc1.github.io/janganleaflet/' }
   ],
 
-  /* 포스트잇 초기 메모 — 개인 1장 + 팀 공유 1장 (시연에서 붙이고 떼기 좋게 여유를 둡니다) */
+  /* 포스트잇 초기 메모 — 팀 공유 2장(기한 날짜 포함) + 내 메모 1장 (시연에서 붙이고·고치고·떼기 좋게) */
   notes: [
-    { id:'p1', scope:'team', author:'김민수 팀장', at:'12-10 08:20', text:'본부 마감 — 12/12 월간 실적보고' },
-    { id:'p2', scope:'me', author:'김민수 팀장', at:'12-10 07:55', text:'수영 강습반 12월 모집 공고 초안 확인' }
+    { id:'p1', scope:'team', author:'김민수 팀장', at:'12-21 08:20', text:'본부 마감 — 12/24 월간 실적보고', due:'2026-12-24' },
+    { id:'p2', scope:'team', author:'한지훈 주임', at:'12-21 08:45', text:'성과공유회 자료 23일 오전까지 취합', due:'2026-12-23', edited:true },
+    { id:'p3', scope:'me', author:'김민수 팀장', at:'12-21 07:55', text:'수영 신규접수 동시접속 테스트 22일 14시 확인' }
   ]
 };
 
@@ -777,8 +945,8 @@ window.DEMO_DATA = {
   'use strict';
 
   var D = window.DEMO_DATA;
-  var TODAY = D.baseDate;                 // 데모 기준일 고정 (2026-12-10)
-  var VERSION = '데모 1.0';
+  var TODAY = D.baseDate;                 // 데모 기준일 고정 (2026-12-21)
+  var VERSION = '데모 2.0';
 
   /* ───── 날짜 도우미 ───── */
   var pad = function (n) { return String(n).padStart(2, '0'); };
@@ -797,7 +965,9 @@ window.DEMO_DATA = {
   var uid = function () { return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
 
   /* ───── 상태 (메모리에만 존재) ───── */
-  var NKEY = 'teamTrackerDemo.notes.v1';
+  var NKEY = 'teamTrackerDemo.notes.v2';
+  var PI = { edit: null };                // edit: {id, text, due} — 지금 고치는 포스트잇
+  var SAVE_BUSY = false, RECENT = {};     // 저장 중 중복 방지 · 10초 안 같은 항목 방지
   var S = {
     entered: false,
     view: 'today',
@@ -845,6 +1015,16 @@ window.DEMO_DATA = {
   };
   var priCls = function (p) { return p === '높음' ? 'hi' : p === '낮음' ? 'lo' : 'mid'; };
   var byDue = function (a, b) { return (a.due || '9999').localeCompare(b.due || '9999'); };
+  var byDT = function (a, b) { return (a.due || '9999').localeCompare(b.due || '9999') || (a.time || '').localeCompare(b.time || ''); };
+  /* 연속 업무(시작일~종료일) · 업무 색 · 하루 포함 여부 */
+  var rangeOf = function (t) { return (t.start && t.due && t.start < t.due) ? [t.start, t.due] : null; };
+  var onDay = function (t, ds) { var r = rangeOf(t); return r ? (r[0] <= ds && ds <= r[1]) : t.due === ds; };
+  var rangeTxt = function (t) { var r = rangeOf(t); return r ? fmt(r[0]) + ' ~ ' + fmt(r[1]) : fmt(t.due); };
+  var okColor = function (c) { return /^#[0-9a-f]{6}$/i.test(c || ''); };
+  var taskColor = function (t) { return okColor(t && t.color) ? t.color : ''; };
+  var cCls = function (t) { return taskColor(t) ? ' hasc' : ''; };
+  var cStyle = function (t) { var c = taskColor(t); return c ? ' style="--tc:' + c + '"' : ''; };
+  var cDot = function (t) { var c = taskColor(t); return c ? '<i class="cdot" style="--tc:' + c + '" title="업무 색" aria-hidden="true"></i>' : ''; };
   var openTasks = function () { return S.tasks.filter(function (t) { return !isDone(t); }); };
   var isDelayed = function (t) { return !isDone(t) && t.due < TODAY; };
   var memberLabel = function (m) { return m.label; };
@@ -866,10 +1046,10 @@ window.DEMO_DATA = {
   function card(t) {
     var i = info(t);
     var owner = memberLabel(D.members.filter(function (m) { return m.label === t.owner; })[0] || { label: t.owner });
-    return '<article class="card ' + i.state + '">' +
-      '<div class="c-top">' + chip(progCls(t.program), t.program) + '<b>' + esc(t.title) + '</b> ' +
+    return '<article class="card ' + i.state + cCls(t) + '"' + cStyle(t) + '>' +
+      '<div class="c-top">' + (t.time ? '<span class="tmtag">' + esc(t.time) + '</span>' : '') + chip(progCls(t.program), t.program) + '<b>' + cDot(t) + esc(t.title) + '</b> ' +
       chip(i.state, i.label) + ' ' + chip(statusCls(t.status), t.status) + '</div>' +
-      '<div class="c-meta"><span>👤 ' + esc(owner) + '</span><span>📅 ' + fmt(t.due) + '</span>' +
+      '<div class="c-meta"><span>👤 ' + esc(owner) + '</span><span>📅 ' + rangeTxt(t) + (t.time ? ' ' + esc(t.time) : '') + '</span>' +
       '<span>🎯 우선순위 ' + esc(t.priority) + '</span></div>' +
       (t.note ? '<div class="c-note">' + esc(t.note) + '</div>' : '') +
       '<div class="c-act">' +
@@ -879,9 +1059,9 @@ window.DEMO_DATA = {
   }
   function mini(t) {
     var i = info(t);
-    return '<button class="mini ' + i.state + '" data-act="toggle" data-id="' + t.id + '" title="눌러서 완료 표시/취소">' +
-      '<b>' + esc(t.title) + '</b>' +
-      '<small>' + fmt(t.due) + ' · ' + i.label + ' · ' + esc(t.priority) + '</small></button>';
+    return '<button class="mini ' + i.state + cCls(t) + '"' + cStyle(t) + ' data-act="toggle" data-id="' + t.id + '" title="눌러서 완료 표시/취소">' +
+      '<b>' + (t.time ? '<span class="tmtag">' + esc(t.time) + '</span> ' : '') + cDot(t) + esc(t.title) + '</b>' +
+      '<small>' + rangeTxt(t) + ' · ' + i.label + ' · ' + esc(t.priority) + '</small></button>';
   }
 
   /* ───── 대시보드 ───── */
@@ -1052,44 +1232,137 @@ window.DEMO_DATA = {
   }
 
   /* ───── 화면: 달력 ───── */
+  function calAbsGroups(ds) {
+    var list = absOn(ds), out = [];
+    ['휴가', '출장', '외출', '기타'].forEach(function (k) {
+      var items = list.filter(function (a) { return (a.kind || '기타') === k; });
+      if (!items.length) return;
+      var cls = k === '휴가' ? 'a0' : k === '출장' ? 'a1' : 'a2';
+      var names = items.slice(0, 2).map(function (a) {
+        var part = (a.part && a.part !== '종일') ? '<small>(' + esc(absLabel(a)) + ')</small>' : '';
+        return '<b>' + esc(a.owner.replace(/\s?(팀장|대리|주임|차장|과장)$/, '')) + '</b>' + part;
+      }).join(', ') + (items.length > 2 ? '<span class="nx">+' + (items.length - 2) + '</span>' : '');
+      out.push('<span class="abx ' + cls + '" title="' + esc(items.map(function (a) { return a.owner + ' ' + a.kind; }).join(' / ')) + '">' + names + ' <i>' + esc(k) + '</i></span>');
+    });
+    return out;
+  }
+  function calHead(ds, n) {
+    var g = calAbsGroups(ds);
+    return '<div class="dh"><span class="num">' + n + '</span>' + (g.length ? '<span class="absx">' + g.join('') + '</span>' : '') + '</div>';
+  }
   function viewCal() {
     var ym = S.calMonth.split('-').map(Number), y = ym[0], m = ym[1];
     var first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate();
     var rows = Math.ceil((first + last) / 7);
+    var map = {};
+    S.tasks.forEach(function (t) { if (t.due && !rangeOf(t)) (map[t.due] = map[t.due] || []).push(t); });
+    Object.keys(map).forEach(function (k) { map[k].sort(byDT); });
+    var mS = y + '-' + pad(m) + '-01', mE = y + '-' + pad(m) + '-' + pad(last);
+    var multi = S.tasks.filter(function (t) { var r = rangeOf(t); return r && r[0] <= mE && r[1] >= mS; })
+      .sort(function (a, b) { return a.start.localeCompare(b.start) || b.due.localeCompare(a.due); });
+    /* 주(week)마다 위 칸부터 채우는 방식 — 같은 주에서 날짜가 겹치지 않는 연속 업무는 윗 빈 줄을 다시 쓴다 */
+    var laneOfW = {};
+    for (var w = 0; w < rows; w++) {
+      var wS = addDays(mS, 7 * w - first), wE = addDays(wS, 6), ends = [];
+      multi.filter(function (t) { return t.start <= wE && t.due >= wS; }).forEach(function (t) {
+        var s = t.start > wS ? t.start : wS;
+        var l = -1;
+        for (var q = 0; q < ends.length; q++) { if (ends[q] < s) { l = q; break; } }
+        if (l < 0) l = ends.length;
+        ends[l] = t.due;
+        laneOfW[w + '|' + t.id] = l;
+      });
+    }
+    /* 걸친 모든 날짜 칸에 연속 업무 제목·색 줄을 한 줄로 표시(긴 제목은 말줄임) — 칸 높이는 그 주 최대 일정에 맞춰 자동 확장 */
+    var bandsOf = function (ds, c) {
+      var act = multi.filter(function (t) { return t.start <= ds && ds <= t.due; });
+      if (!act.length) return '';
+      var wk = Math.floor(c / 7);
+      var lane = function (t) { return laneOfW[wk + '|' + t.id]; };
+      var mx = Math.max.apply(null, act.map(lane)), o = '';
+      for (var l = 0; l <= mx; l++) {
+        var t = act.filter(function (x) { return lane(x) === l; })[0];
+        if (!t) { o += '<span class="bd sp"></span>'; continue; }
+        var isS = ds === t.start, isE = ds === t.due, tc = taskColor(t), st = tc ? ' style="--tc:' + tc + '"' : '';
+        var tx = '<span class="bt" style="padding-left:' + (isS ? '6px' : 'var(--pd)') + '">' + (t.time ? esc(t.time) + ' ' : '') + esc(t.title) + '</span>';
+        o += '<span class="bd ' + info(t).state + ' ' + (isS ? 'st' : '') + ' ' + (isE ? 'en' : '') + cCls(t) + '"' + st + ' title="' + esc(t.title + ' (' + rangeTxt(t) + ')') + '">' + tx + '<span class="bb"></span></span>';
+      }
+      return o;
+    };
     var head = DOW.map(function (d, i) { return '<div class="h"' + (i === 0 ? ' style="color:var(--red)"' : '') + '>' + d + '</div>'; }).join('');
     var cells = '';
     for (var c = 0; c < rows * 7; c++) {
       var n = c - first + 1;
       if (n < 1 || n > last) { cells += '<div class="d x"></div>'; continue; }
-      var ds = y + '-' + pad(m) + '-' + pad(n);
-      var dayTasks = S.tasks.filter(function (t) { return t.due === ds; }).sort(byDue);
-      var abs = absOn(ds);
-      var ev = abs.slice(0, 1).map(function (a) {
-        return '<span class="ev ab ' + (a.kind === '출장' ? 'b1' : a.kind === '외출' ? 'b2' : '') + '" title="' + esc(a.owner + ' ' + a.kind) + '">' + esc(a.owner.slice(0, 3)) + ' ' + esc(a.kind) + '</span>';
-      }).join('') + dayTasks.slice(0, 2).map(function (t) {
-        var i = info(t);
-        return '<span class="ev ' + i.state + '" title="' + esc(t.title + ' · ' + t.owner + ' · ' + i.label) + '">' + esc(t.title) + '</span>';
-      }).join('');
-      var more = dayTasks.length > 2 ? '<span class="more">+' + (dayTasks.length - 2) + '건</span>' : '';
-      cells += '<button class="d ' + (ds === TODAY ? 'td' : '') + ' ' + (ds === S.calSel ? 'sel' : '') + ' ' + (c % 7 === 0 ? 'sun' : '') + '"' +
-        ' data-act="pickDay" data-day="' + ds + '" title="' + esc(fmt(ds) + ' 업무 ' + dayTasks.length + '건') + '">' +
-        '<span class="num">' + n + '</span>' + ev + more + '</button>';
+      var ds = y + '-' + pad(m) + '-' + pad(n), ts = map[ds] || [];
+      cells += '<div class="d ' + (ds === TODAY ? 'td' : '') + ' ' + (ds === S.calSel ? 'sel' : '') + ' ' + (c % 7 === 0 ? 'sun' : '') + '"' +
+        ' data-act="pickDay" data-day="' + ds + '" title="' + esc(fmt(ds) + ' · 날짜를 누르면 그날 일정 크게 보기') + '">' +
+        calHead(ds, n) + bandsOf(ds, c) +
+        ts.map(function (t) {
+          var i = info(t);
+          return '<span class="ev ' + i.state + cCls(t) + '"' + cStyle(t) + ' title="' + esc((t.time || '종일') + ' ' + t.title + ' · ' + t.owner) + '">' + (t.time ? '<b>' + esc(t.time) + '</b> ' : '') + esc(t.title) + '</span>';
+        }).join('') + '</div>';
     }
-    var sel = S.tasks.filter(function (t) { return t.due === S.calSel; }).sort(byDue);
+    var sel = S.tasks.filter(function (t) { return onDay(t, S.calSel); }).sort(byDT);
     var selAbs = absOn(S.calSel);
     return '<div class="cal-head"><button class="btn sm" data-act="calMove" data-n="-1">◀</button>' +
       '<h2 style="margin:0">' + y + '년 ' + m + '월</h2>' +
       '<button class="btn sm" data-act="calMove" data-n="1">▶</button>' +
       '<button class="btn sm" data-act="calMove" data-n="0">이번 달</button>' +
-      '<span class="grow"></span><span class="muted">날짜를 누르면 아래에 그 날 업무가 나옵니다</span></div>' +
+      '<span class="grow"></span><span class="muted">날짜를 누르면 그날 일정을 크게 봅니다</span></div>' +
       '<div class="cal">' + head + cells + '</div>' +
       '<div class="legend"><span><i style="background:var(--red)"></i>기한 지남</span><span><i style="background:var(--orange)"></i>오늘</span>' +
-      '<span><i style="background:#c9a100"></i>3일 내</span><span><i style="background:var(--green)"></i>부재</span></div>' +
-      '<h3 style="margin-top:18px">' + fmt(S.calSel) + ' 업무 <span class="muted">' + sel.length + '건</span></h3>' +
+      '<span><i style="background:#c9a100"></i>3일 내</span><span><i style="background:var(--gray)"></i>예정</span>' +
+      '<span>· 가로 색 띠는 연속 업무(시작일~종료일)</span><span>· 색 점은 부재(휴가·출장·외출)</span></div>' +
+      '<h3 style="margin-top:18px" id="dayList">' + fmt(S.calSel) + ' 업무 <span class="muted">' + sel.length + '건</span>' +
+      ' <button class="btn sm" data-act="new" data-due="' + S.calSel + '">＋ 이 날짜에 추가</button></h3>' +
       (selAbs.length ? '<div class="abs-list" style="margin-bottom:10px">' + selAbs.map(function (a) {
         return '<div class="abs-row ' + absCls(a.kind) + '"><span class="who">' + esc(a.owner) + '</span><span class="what">' + esc(a.kind) + ' ' + esc(a.part === '시간' ? a.tStart + '~' + a.tEnd : a.part) + '</span><span class="when">' + esc(a.note) + '</span></div>';
       }).join('') + '</div>' : '') +
-      '<div class="cards">' + (sel.map(card).join('') || '<div class="muted">이 날짜에 등록된 업무(-샘플)가 없습니다.</div>') + '</div>';
+      '<div class="cards">' + (sel.map(card).join('') || '<div class="muted">이 날짜에 등록된 업무가 없습니다.</div>') + '</div>';
+  }
+  /* ───── 날짜 확대 보기: 그날 일정을 크게 보여 주는 시트(#dayDlg) ───── */
+  function closeDaySheet() { var d = $('#dayDlg'); if (d && d.open) d.close(); }
+  function daySheetHtml(ds) {
+    var p = ds.split('-').map(Number), y = p[0], m = p[1], d = p[2], dw = DOW[parse(ds).getDay()];
+    var multi = S.tasks.filter(function (t) { var r = rangeOf(t); return r && r[0] <= ds && ds <= r[1]; })
+      .sort(function (a, b) { return a.start.localeCompare(b.start) || byDT(a, b); });
+    var singles = S.tasks.filter(function (t) { return !rangeOf(t) && t.due === ds; }).sort(byDT);
+    var abs = absOn(ds);
+    var item = function (t, isMulti) {
+      var i = info(t), r = rangeOf(t);
+      return '<button type="button" class="ds-item ' + i.state + cCls(t) + '"' + cStyle(t) + ' data-act="dayShow" data-day="' + ds + '">' +
+        '<span class="tm">' + (t.time ? esc(t.time) : '종일') + '</span>' +
+        '<span class="ds-body"><span class="ds-t">' + esc(t.title) + '</span><span class="ds-m">' +
+        chip(progCls(t.program), t.program) + '<span class="chip ' + i.state + '">' + esc(i.label) + '</span>' +
+        (t.status !== '대기' ? '<span class="chip ' + statusCls(t.status) + '">' + esc(t.status) + '</span>' : '') +
+        (t.owner ? '<span>👤 ' + esc(t.owner) + '</span>' : '') +
+        (isMulti ? '<span>📅 ' + rangeTxt(t) + (ds === r[0] ? ' 시작' : ds === r[1] ? ' 마지막 날' : '') + '</span>' : '') +
+        '</span></span></button>';
+    };
+    var noTasks = !multi.length && !singles.length;
+    return '<div class="ds-head"><div class="ds-title"><h2>' + m + '월 ' + d + '일 <small>' + dw + '요일</small></h2>' +
+      '<div class="ds-sub">' + y + '년' + (ds === TODAY ? ' · 오늘' : '') + ' · 일정 ' + (multi.length + singles.length) + '건 · 부재 ' + abs.length + '건</div></div>' +
+      '<div class="ds-nav"><button type="button" class="btn sm" data-act="dayMove" data-n="-1" aria-label="전날">◀</button>' +
+      '<button type="button" class="btn sm" data-act="dayMove" data-n="1" aria-label="다음 날">▶</button>' +
+      '<button type="button" class="btn sm" data-act="dayClose" aria-label="닫기">✕</button></div></div>' +
+      (noTasks ? '<div class="ds-sec"><h3>일정</h3><div class="ds-empty">이 날 등록된 일정이 없습니다.</div></div>' : '') +
+      (multi.length ? '<div class="ds-sec"><h3>📌 연속 일정 <span class="n">' + multi.length + '</span></h3>' + multi.map(function (t) { return item(t, true); }).join('') + '</div>' : '') +
+      (singles.length ? '<div class="ds-sec"><h3>📅 하루 일정 <span class="n">' + singles.length + '</span></h3>' + singles.map(function (t) { return item(t, false); }).join('') + '</div>' : '') +
+      '<div class="ds-sec"><h3>👥 부재 <span class="n">' + abs.length + '</span></h3>' +
+      (abs.length ? '<div class="abs-list">' + abs.map(function (a) {
+        return '<div class="abs-row ' + absCls(a.kind) + '"><span class="who">' + esc(a.owner) + '</span><span class="what">' + esc(a.kind) + ' ' + esc(absLabel(a)) + (a.note ? ' — ' + esc(a.note) : '') + '</span></div>';
+      }).join('') + '</div>' : '<div class="ds-empty">등록된 부재가 없습니다.</div>') + '</div>' +
+      '<div class="ds-actions"><button type="button" class="btn primary" data-act="new" data-due="' + ds + '">＋ 이 날짜에 업무 추가</button>' +
+      '<button type="button" class="btn" data-act="dayClose">닫기</button></div>';
+  }
+  function openDaySheet(ds) {
+    var dd = $('#dayDlg'); if (!dd) return;
+    S.calSel = ds; S.calMonth = ds.slice(0, 7);
+    if (S.view === 'cal') render();
+    $('#dayIn').innerHTML = daySheetHtml(ds);
+    if (!dd.open) dd.showModal();
+    $('#dayIn').scrollTop = 0;
   }
 
   /* ───── 화면: 근태·휴가 ───── */
@@ -1124,7 +1397,8 @@ window.DEMO_DATA = {
       '<div class="panel"><h3>12월 부재 신청 ' + D.absences.length + '건</h3><div class="abs-list" style="margin-top:6px">' +
       D.absences.slice().sort(function (a, b) { return a.start.localeCompare(b.start); }).map(listRow).join('') + '</div>' +
       '<div class="legend"><span><i style="background:var(--green)"></i>휴가</span><span><i style="background:var(--blue)"></i>출장</span><span><i style="background:#c9a100"></i>외출</span></div></div></div>' +
-      '<h3 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">12월 근태표 <span class="muted" style="font-weight:400">' + fmt(TODAY) + ' ~ 12.31. · 칸을 좌우로 넘겨 보세요</span></h3>' +
+      '<h3 class="wk-head">12월 근태표 <span class="muted wk-range" style="font-weight:400">' + fmt(TODAY) + ' ~ 12.31. · 칸을 좌우로 넘겨 보세요</span></h3>' +
+      '<p class="wk-hint">← 표를 좌우로 밀면 12월 전체가 보입니다. 직원 이름(첫 열)은 고정됩니다.</p>' +
       '<div class="xscroll"><table class="wk"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
   }
 
@@ -1172,9 +1446,10 @@ window.DEMO_DATA = {
     if (!body) return;
     body.innerHTML = list.map(function (t) {
       var i = info(t);
-      return '<tr class="' + i.state + (isDone(t) ? ' done' : '') + '">' +
-        '<td class="t-due">' + fmt(t.due) + '<br>' + chip(i.state, i.label) + '</td>' +
-        '<td class="t-title"><span class="tt">' + esc(t.title) + '</span>' + chip(progCls(t.program), t.program) +
+      return '<tr class="' + i.state + (isDone(t) ? ' done' : '') + cCls(t) + '"' + cStyle(t) + '>' +
+        '<td class="t-due">' + fmt(t.due) + (t.time ? ' ' + esc(t.time) : '') + '<br>' + chip(i.state, i.label) + '</td>' +
+        '<td class="t-title"><span class="tt">' + cDot(t) + esc(t.title) + '</span>' + chip(progCls(t.program), t.program) +
+        (rangeOf(t) ? '<span class="nt">📅 ' + rangeTxt(t) + '</span>' : '') +
         (t.note ? '<span class="nt">' + esc(t.note) + '</span>' : '') + '</td>' +
         '<td>' + esc(t.owner) + '</td>' +
         '<td>' + chip(priCls(t.priority), t.priority) + '</td>' +
@@ -1277,38 +1552,84 @@ window.DEMO_DATA = {
     if (cc) cc.innerHTML = list.length + '건 / 전체 ' + c.total + '건' + (c.late ? ' · <b style="color:var(--red)">지난 미제출 ' + c.late + '건</b>' : '');
   }
 
-  /* ───── 포스트잇 ───── */
+  /* ───── 포스트잇 (로컬 상태·localStorage 기반 · 로그인 없이 즉시 동작) ───── */
   function noteTime() {
     var n = new Date(), d = parse(TODAY);
     return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(n.getHours()) + ':' + pad(n.getMinutes());
   }
-  function noteHtml(n) {
-    return '<div class="note ' + (n.scope === 'team' ? 'team' : 'me') + '"><div class="tx">' + esc(n.text) + '</div>' +
-      '<div class="au"><span>' + esc(n.author) + '</span><span>' + esc(n.at) + '</span>' +
-      '<button class="x" data-act="delNote" data-id="' + n.id + '" title="메모 떼기" aria-label="메모 떼기">×</button></div></div>';
+  var dueLabel = function (d) { return d === TODAY ? '오늘' : dayDiff(d, TODAY) === 1 ? '내일' : (+d.slice(5, 7)) + '.' + (+d.slice(8, 10)); };
+  function noteDue(n) {
+    if (n.scope !== 'team' || !n.due) return '';
+    return '<div class="due' + (dayDiff(n.due, TODAY) <= 0 ? ' soon' : '') + '">~' + dueLabel(n.due) + ' 18:00까지</div>';
+  }
+  function noteEdited(n) { return !!n.edited; }
+  function noteCard(n) {
+    var ed = PI.edit && PI.edit.id === n.id ? PI.edit : null;
+    if (ed) return noteEditCard(n, ed);
+    var del = '<button type="button" class="x" data-act="delNote" data-id="' + esc(n.id) + '" title="메모 떼기" aria-label="메모 떼기">×</button>';
+    var pen = '<button type="button" class="pen" data-act="noteEdit" data-id="' + esc(n.id) + '" title="' + (n.scope === 'team' ? '메모 내용·기한 고치기' : '메모 내용 고치기') + '" aria-label="메모 고치기">✎</button>';
+    return '<div class="note ' + (n.scope === 'team' ? 'team' : 'me') + '"><div class="tx">' + esc(n.text) + '</div>' + noteDue(n) +
+      '<div class="au"><span>' + esc(n.author) + '</span><span>' + esc(n.at) + '</span>' + (noteEdited(n) ? '<span class="ed" title="고친 메모">고침</span>' : '') +
+      '<span class="acts">' + pen + del + '</span></div></div>';
+  }
+  /* 붙인 메모를 그 자리에서 고치는 카드 — 팀 공유는 기한(그날 18:00)까지 바꾼다 */
+  function noteEditCard(n, ed) {
+    var isTeam = n.scope === 'team';
+    var max = Math.max(90, String(ed.text || '').length);
+    return '<div class="note ' + (isTeam ? 'team' : 'me') + ' editing"><form id="noteEditForm" data-id="' + esc(n.id) + '" autocomplete="off">' +
+      '<textarea id="noteEditText" name="text" rows="2" maxlength="' + max + '" placeholder="메모 내용">' + esc(ed.text || '') + '</textarea>' +
+      (isTeam ? '<div class="pi-due"><label for="noteEditDue">기한</label><input type="date" id="noteEditDue" name="due" value="' + esc(ed.due || n.due || addDays(TODAY, 1)) + '" min="' + TODAY + '"></div>' : '') +
+      '<div class="pi-row"><button type="button" class="btn sm" data-act="noteEditCancel">취소</button><button type="submit" class="btn sm primary">저장</button></div>' +
+      '<div class="pi-hint">' + (isTeam ? '팀 공유 메모는 기한 날 18:00에 사라집니다. (데모: 이 화면 안에서만 저장)' : '내 메모는 이 화면(localStorage)에만 저장됩니다.') + '</div>' +
+      '</form></div>';
   }
   function renderPostit() {
     var el = $('#postit'); if (!el) return;
     var team = S.notes.filter(function (n) { return n.scope === 'team'; });
     var mine = S.notes.filter(function (n) { return n.scope !== 'team'; });
+    if (PI.edit && !S.notes.some(function (n) { return n.id === PI.edit.id; })) PI.edit = null;
+    var editFocus = !!(document.activeElement && document.activeElement.id === 'noteEditText');
+    var caret = editFocus ? document.activeElement.selectionStart : 0;
     el.className = 'postit' + (S.piCollapsed ? ' collapsed' : '');
     el.innerHTML = '<div class="pi-head"><b>📌 포스트잇</b><span class="pi-sub">팀 ' + team.length + ' · 내 ' + mine.length + '</span>' +
-      '<button class="pi-toggle" data-act="piToggle">' + (S.piCollapsed ? '펼치기' : '접기') + '</button></div>' +
+      '<button type="button" class="pi-toggle" data-act="piToggle">' + (S.piCollapsed ? '펼치기' : '접기') + '</button></div>' +
       '<div class="pi-body">' +
       '<div class="pi-sec"><h5>팀 공유 <span class="n">' + team.length + '</span></h5>' +
-      (team.map(noteHtml).join('') || '<div class="pi-empty">팀 공유 메모가 없습니다.</div>') + '</div>' +
+      (team.map(noteCard).join('') || '<div class="pi-empty">팀 공유 메모가 없습니다.</div>') + '</div>' +
       '<div class="pi-sec"><h5>내 메모 <span class="n">' + mine.length + '</span></h5>' +
-      (mine.map(noteHtml).join('') || '<div class="pi-empty">메모가 없습니다.</div>') + '</div>' +
-      '<form id="noteForm" autocomplete="off"><textarea name="text" rows="2" maxlength="90" placeholder="메모를 적어 붙이기"></textarea>' +
-      '<div class="pi-row"><label class="pi-chk"><input type="checkbox" name="share"> 팀 공유</label>' +
-      '<button class="btn sm primary" type="submit">붙이기</button></div></form>' +
+      (mine.map(noteCard).join('') || '<div class="pi-empty">메모가 없습니다.</div>') + '</div>' +
+      '<form id="noteForm" autocomplete="off"><textarea id="noteText" name="text" rows="2" maxlength="90" placeholder="메모를 적어 붙이기"></textarea>' +
+      '<div class="pi-row"><label class="pi-chk"><input type="checkbox" id="noteShare" name="share"> 팀 공유</label>' +
+      '<button class="btn sm primary" type="submit">붙이기</button></div>' +
+      '<div class="pi-due" id="noteDueWrap" hidden><label for="noteDue">기한</label><input type="date" id="noteDue" name="due" value="' + addDays(TODAY, 1) + '" min="' + TODAY + '"><span>그날 18:00에 자동 삭제</span></div>' +
+      '<div class="pi-hint">✎를 누르면 붙인 메모를 그 자리에서 고칩니다. 팀 공유 메모는 기한 날짜도 바꿀 수 있습니다. (데모: 이 화면 안에서만 저장)</div></form>' +
       '</div>';
+    if (editFocus && PI.edit) { var ta = $('#noteEditText'); if (ta) { ta.focus(); try { ta.setSelectionRange(caret, caret); } catch (e) { } } }
   }
-  function addNote(text, share) {
-    S.notes.push({ id: uid(), scope: share ? 'team' : 'me', author: '김민수 팀장', at: noteTime(), text: text });
+  function addNote(text, share, due) {
+    var t = String(text || '').replace(/^\s+|\s+$/g, '').slice(0, 90);
+    if (!t) { toast('메모 내용을 입력하세요', 'err'); return false; }
+    var note = { id: uid(), scope: share ? 'team' : 'me', author: '김민수 팀장', at: noteTime(), text: t };
+    if (share) note.due = /^\d{4}-\d{2}-\d{2}$/.test(due || '') ? due : addDays(TODAY, 1);
+    S.notes.push(note);
     saveNotes(); renderPostit();
+    return true;
+  }
+  function saveNoteEdit(id, text, due) {
+    var t = String(text || '').replace(/^\s+|\s+$/g, '').slice(0, 90);
+    if (!t) { toast('메모 내용을 입력하세요', 'err'); return false; }
+    var idx = -1;
+    S.notes.forEach(function (n, k) { if (n.id === id) idx = k; });
+    if (idx < 0) { toast('메모를 찾지 못했습니다. 화면을 새로 고친 뒤 다시 해 주세요', 'err'); return false; }
+    var n = S.notes[idx];
+    var next = Object.assign({}, n, { text: t, edited: true, upd: Date.now() });
+    if (n.scope === 'team') next.due = /^\d{4}-\d{2}-\d{2}$/.test(due || '') ? due : (n.due || addDays(TODAY, 1));
+    S.notes[idx] = next;
+    PI.edit = null; saveNotes(); renderPostit(); toast('메모를 고쳤습니다');
+    return true;
   }
   function delNote(id) {
+    if (PI.edit && PI.edit.id === id) PI.edit = null;
     S.notes = S.notes.filter(function (n) { return n.id !== id; });
     saveNotes(); renderPostit();
   }
@@ -1461,6 +1782,7 @@ window.DEMO_DATA = {
       owner: data.owner || D.members[1].label,
       program: data.program || PROGRAMS[0],
       due: data.due || TODAY,
+      time: data.time || '',
       status: '대기',
       priority: data.priority || '보통',
       note: data.note || ''
@@ -1468,6 +1790,10 @@ window.DEMO_DATA = {
     S.tasks.push(t);
     return t;
   }
+  /* 빠른 추가·새 업무 저장: 10초 안 같은 제목+날짜는 새 줄을 만들지 않는다 */
+  function taskKey(q) { return String(q.title || '').trim().toLowerCase() + '|' + (q.due || ''); }
+  function savedRecently(k) { var at = RECENT[k]; return !!at && (Date.now() - at) < 10000; }
+  function markSaved(k) { RECENT[k] = Date.now(); }
   function calMove(n) {
     if (n === 0) { S.calMonth = TODAY.slice(0, 7); S.calSel = TODAY; }
     else {
@@ -1483,7 +1809,8 @@ window.DEMO_DATA = {
     render();
   }
 
-  function openNew() {
+  function openNew(due) {
+    closeDaySheet();
     var mOpts = D.members.map(function (m) { return '<option value="' + esc(m.label) + '">' + esc(m.label) + '</option>'; }).join('');
     var pOpts = PROGRAMS.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('');
     $('#dlg').innerHTML = '<div class="in"><h2>새 업무 <span class="muted" style="font-weight:400;font-size:13px">데모 · 저장되지 않음</span></h2>' +
@@ -1491,25 +1818,28 @@ window.DEMO_DATA = {
       '<label class="f">업무 제목<input type="text" name="title" placeholder="예: 12월 대관 정산 마감" required></label>' +
       '<div class="row"><label class="f">담당자<select name="owner">' + mOpts + '</select></label>' +
       '<label class="f">프로그램<select name="program">' + pOpts + '</select></label></div>' +
-      '<div class="row"><label class="f">마감일<input type="date" name="due" value="' + TODAY + '"></label>' +
-      '<label class="f">우선순위<select name="priority"><option>높음</option><option selected>보통</option><option>낮음</option></select></label></div>' +
-      '<label class="f">메모<input type="text" name="note" placeholder="선택 사항"></label>' +
+      '<div class="row"><label class="f">마감일<input type="date" name="due" value="' + (due || TODAY) + '"></label>' +
+      '<label class="f">시각 (선택)<input type="time" name="time"></label></div>' +
+      '<div class="row"><label class="f">우선순위<select name="priority"><option>높음</option><option selected>보통</option><option>낮음</option></select></label>' +
+      '<label class="f">메모<input type="text" name="note" placeholder="선택 사항"></label></div>' +
       '<p class="muted" style="margin:2px 0 0">입력한 업무는 이 화면 안에서만 추가되며, 새로고침하면 사라집니다.</p>' +
       '<div class="foot"><button type="button" class="btn" data-act="closeDlg">취소</button><button class="btn primary" type="submit">추가</button></div>' +
       '</form></div>';
     $('#dlg').showModal();
   }
   function openHelp() {
+    closeDaySheet();
     $('#dlg').innerHTML = '<div class="in"><h2>데모 화면 안내</h2>' +
       '<p class="muted">발표장에서 심사위원이 직접 눌러 보는 시연용 화면입니다. 로그인·서버 연결 없이 파일만으로 동작하고, 아래 조작은 모두 브라우저 안에서만 일어납니다.</p>' +
       '<h3 style="margin-top:14px">해볼 수 있는 것</h3><ol style="margin:0;padding-left:20px;line-height:1.9">' +
       '<li><b>탭 전환</b> — 오늘 할 일 · 담당자별 · 제출 관리 · 달력 · 근태·휴가 · 전체 목록 · 팀 메시지</li>' +
       '<li><b>제출 관리</b> — 본부 제출 항목을 마감 순으로 보고, 상태(미제출/제출/보완요청/완료)를 바로 바꿔 보기</li>' +
-      '<li><b>포스트잇</b> — 오른쪽 패널에 메모를 붙이고 떼기(팀 공유·내 메모 구분)</li>' +
+      '<li><b>포스트잇</b> — 오른쪽 패널에 메모를 붙이고 떼기, ✎로 내용·기한 고치기(팀 공유·내 메모 구분)</li>' +
       '<li><b>검색·필터</b> — 전체 목록에서 담당자·프로그램·상태로 걸러 보기</li>' +
       '<li><b>완료 체크</b> — 카드나 목록의 [완료]를 누르면 요약 숫자와 그래프가 바로 바뀝니다</li>' +
       '<li><b>업무 추가</b> — [＋ 새 업무]로 넣으면 목록에 바로 붙습니다</li>' +
-      '<li><b>달력</b> — 날짜를 누르면 그날 업무·부재가 아래에 표시됩니다</li>' +
+      '<li><b>달력</b> — 연속 업무는 날짜마다 제목·색 띠로 보이고, 날짜를 누르면 그날 일정을 시트에서 크게 봅니다(PC·폰)</li>' +
+      '<li><b>업무 색</b> — 카드·목록·달력에 업무별 색이 선명하게 드러나고, 칸 높이는 그 주 최대 일정에 맞춰 늘어납니다</li>' +
       '<li><b>연계 프로그램</b> — 왼쪽 메뉴 아래 월간업무보고·직원 연락망·주차등록·강좌검색을 누르면 업무챙김판과 같은 방식으로 <b>실제 프로그램이 새 탭에서</b> 열립니다(인터넷 필요·데모 데이터는 그대로)</li>' +
       '<li><b>화면 색</b> — 어두운 발표장에서 [어둡게]로 전환</li></ol>' +
       '<p class="muted" style="margin-top:12px">· 표시되는 이름·업무·일정은 모두 <b>가상의 샘플 데이터</b>입니다.<br>' +
@@ -1524,6 +1854,7 @@ window.DEMO_DATA = {
     S.q = ''; S.owner = ''; S.program = ''; S.status = 'open';
     S.subQ = ''; S.subOwner = ''; S.subStatus = '';
     S.calMonth = TODAY.slice(0, 7); S.calSel = TODAY;
+    PI.edit = null; SAVE_BUSY = false; RECENT = {};
     resetTasks();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     document.body.classList.add('in-app');
@@ -1533,6 +1864,8 @@ window.DEMO_DATA = {
   }
   function exitDemo() {
     S.entered = false;
+    closeDaySheet();
+    PI.edit = null;
     resetTasks();
     S.notes = defaultNotes();
     clearNotes();
@@ -1546,6 +1879,7 @@ window.DEMO_DATA = {
     if (!el) return;
     var act = el.getAttribute('data-act');
     if (act === 'nav') {
+      closeDaySheet();
       S.view = el.getAttribute('data-view');
       render();
       window.scrollTo(0, 0);
@@ -1558,12 +1892,21 @@ window.DEMO_DATA = {
     } else if (act === 'calMove') {
       calMove(Number(el.getAttribute('data-n')));
     } else if (act === 'pickDay') {
+      openDaySheet(el.getAttribute('data-day'));
+    } else if (act === 'dayMove') {
+      openDaySheet(addDays(S.calSel, Number(el.getAttribute('data-n')) || 0));
+    } else if (act === 'dayClose') {
+      closeDaySheet();
+    } else if (act === 'dayShow') {
+      closeDaySheet();
       S.calSel = el.getAttribute('data-day');
+      S.calMonth = S.calSel.slice(0, 7);
       render();
+      var dl = $('#dayList'); if (dl && dl.scrollIntoView) dl.scrollIntoView({ block: 'start', behavior: 'smooth' });
     } else if (act === 'goDay') {
       goDay(el.getAttribute('data-day'));
     } else if (act === 'new') {
-      openNew();
+      openNew(el.getAttribute('data-due'));
     } else if (act === 'help') {
       openHelp();
     } else if (act === 'closeDlg') {
@@ -1581,6 +1924,17 @@ window.DEMO_DATA = {
     } else if (act === 'delNote') {
       delNote(el.getAttribute('data-id'));
       toast('메모를 떼었습니다');
+    } else if (act === 'noteEdit') {
+      var nid = el.getAttribute('data-id');
+      var note = S.notes.filter(function (n) { return n.id === nid; })[0];
+      if (!note) { toast('메모를 찾지 못했습니다', 'err'); return; }
+      PI.edit = { id: note.id, text: note.text || '', due: note.scope === 'team' ? (note.due || addDays(TODAY, 1)) : '' };
+      renderPostit();
+      var eta = $('#noteEditText'); if (eta) { eta.focus(); try { eta.setSelectionRange(eta.value.length, eta.value.length); } catch (e) { } }
+    } else if (act === 'noteEditCancel') {
+      if (!PI.edit) return;
+      PI.edit = null; renderPostit();
+      var nta = $('#noteText'); if (nta) nta.focus();
     }
   });
 
@@ -1591,28 +1945,56 @@ window.DEMO_DATA = {
       enterDemo();
     } else if (f.id === 'newForm') {
       ev.preventDefault();
+      if (SAVE_BUSY) return;
       var d = Object.fromEntries(new FormData(f));
-      if (!String(d.title || '').trim()) return;
-      var t = addTask({ title: String(d.title).trim(), owner: d.owner, program: d.program, due: d.due, priority: d.priority, note: String(d.note || '').trim() });
+      var ntitle = String(d.title || '').trim();
+      if (!ntitle) return;
+      var nq = { title: ntitle, due: d.due || TODAY };
+      var nk = taskKey(nq);
+      if (savedRecently(nk)) { toast('방금 같은 항목이 저장됐습니다 — 새로 만들지 않았어요'); $('#dlg').close(); return; }
+      SAVE_BUSY = true;
+      var t = addTask({ title: ntitle, owner: d.owner, program: d.program, due: nq.due, time: d.time, priority: d.priority, note: String(d.note || '').trim() });
+      markSaved(nk);
       $('#dlg').close();
       render();
       toast('업무를 추가했습니다: ' + t.title);
+      SAVE_BUSY = false;
     } else if (f.id === 'noteForm') {
       ev.preventDefault();
       var nd = Object.fromEntries(new FormData(f));
       var txt = String(nd.text || '').trim();
-      if (!txt) return;
-      addNote(txt, !!nd.share);
+      if (!txt) { toast('메모 내용을 입력하세요', 'err'); return; }
+      var ok = addNote(txt, !!nd.share, String(nd.due || ''));
+      if (!ok) return;
       f.reset();
+      var dw = $('#noteDueWrap'); if (dw) dw.hidden = true;
       toast(nd.share ? '팀 공유 메모로 붙였습니다' : '내 메모로 붙였습니다');
+    } else if (f.id === 'noteEditForm') {
+      ev.preventDefault();
+      var btn = f.querySelector('button.primary');
+      if (btn && btn.disabled) return;
+      var ed2 = Object.fromEntries(new FormData(f));
+      var eid = f.getAttribute('data-id');
+      if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+      var saved = saveNoteEdit(eid, String(ed2.text || ''), String(ed2.due || ''));
+      if (!saved && btn && btn.isConnected) { btn.disabled = false; btn.textContent = '저장'; }
     } else if (f.id === 'quickForm') {
       ev.preventDefault();
+      if (SAVE_BUSY) return;
+      var qb = f.querySelector('button[type=submit]');
+      if (qb && qb.disabled) return;
       var q = Object.fromEntries(new FormData(f));
-      if (!String(q.title || '').trim()) return;
-      var nt = addTask({ title: String(q.title).trim(), owner: q.owner, program: q.program, due: q.due, priority: q.priority });
-      f.reset();
+      var qt = String(q.title || '').trim();
+      if (!qt) { toast('업무 제목을 입력하세요', 'err'); return; }
+      var qdue = q.due || TODAY, qk = taskKey({ title: qt, due: qdue });
+      if (savedRecently(qk)) { toast('방금 같은 항목이 저장됐습니다 — 새로 만들지 않았어요'); return; }
+      SAVE_BUSY = true;
+      if (qb) { qb.disabled = true; qb.textContent = '저장 중…'; }
+      var nt = addTask({ title: qt, owner: q.owner, program: q.program, due: qdue, time: '', priority: q.priority });
+      markSaved(qk);
       render();
       toast('업무를 추가했습니다: ' + nt.title);
+      SAVE_BUSY = false;
     }
   });
 
@@ -1628,6 +2010,9 @@ window.DEMO_DATA = {
     else if (t.id === 'fs') { S.status = t.value; renderAllRows(); }
     else if (t.id === 'so') { S.subOwner = t.value; renderSubs(); }
     else if (t.id === 'ss') { S.subStatus = t.value; renderSubs(); }
+    else if (t.id === 'noteShare') {
+      var dw2 = $('#noteDueWrap'); if (dw2) dw2.hidden = !t.checked;
+    }
     else if (t.hasAttribute && t.hasAttribute('data-sub')) {
       var st = S.subs.filter(function (x) { return x.id === t.getAttribute('data-sub'); })[0];
       if (st && SUB_STATUS.indexOf(t.value) >= 0) {
@@ -1639,6 +2024,11 @@ window.DEMO_DATA = {
   });
 
   document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      var dl = $('#dlg'), dd = $('#dayDlg');
+      if (PI.edit && !(dl && dl.open) && !(dd && dd.open)) { PI.edit = null; renderPostit(); return; }
+      return;
+    }
     var tag = (ev.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (!S.entered) return;
@@ -1650,6 +2040,9 @@ window.DEMO_DATA = {
       var q = $('#fq'); if (q) q.focus();
     }
   });
+  /* 날짜 확대 시트: 바깥(백드롭)을 누르면 닫힘 */
+  var dayDlgEl = $('#dayDlg');
+  if (dayDlgEl) dayDlgEl.addEventListener('click', function (e) { if (e.target === dayDlgEl) dayDlgEl.close(); });
 
   /* 시작: 인트로 화면 (앱은 숨김) */
   document.documentElement.setAttribute('data-theme', 'light');
