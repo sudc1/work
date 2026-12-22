@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0070b8">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230070b8'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>업무 챙김판 — 팀별 로그인 샘플</title>
+<style>
+/* 업무 챙김판 teamTracker — 팀별 로그인 샘플
+   · 단일 HTML, 외부 요청 없음(외부 폰트·이미지·서버 연결 없음)
+   · 모든 팀·멤버·업무·부재·일정은 가상의 샘플 데이터입니다.
+   · 실제 판(index.html)·데모(demo/)와 아무 관계도 없고 저장·전송하지 않습니다. */
+:root{
+  --bg:#f2f5f9; --card:#fff; --ink:#182130; --sub:#5b6a7c; --line:#dbe2ea;
+  --brand:#0070b8; --brand2:#003080; --brand-ink:#fff;
+  --red:#c62828; --redbg:#fdecec; --orange:#b4500a; --orangebg:#fff0e0;
+  --amber:#7a5600; --amberbg:#fff5d1; --blue:#0a68ad; --bluebg:#e3f1fb;
+  --green:#1b7a43; --greenbg:#e3f4ea; --gray:#5f6b7a; --graybg:#eceff3;
+  --purple:#6b3fb0; --purplebg:#efe6fb; --teal:#0e7490; --tealbg:#e0f4f8;
+  --shadow:0 1px 2px rgba(20,30,50,.08),0 2px 8px rgba(20,30,50,.04);
+  --banner-h:38px;
+  /* 수원도시공사 CI 마크(심볼) — 파일 하나로 열어도 깨지지 않도록 그림을 data URI로 넣습니다 */
+  --ci-mark:url("data:image/png;base64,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");
+}
+*{box-sizing:border-box}
+html,body{margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{
+  background:var(--bg) linear-gradient(180deg,rgba(0,112,184,.07),transparent 340px) no-repeat;
+  color:var(--ink);font:15px/1.55 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.grow{flex:1}
+
+/* ───── 샘플 배너 ───── */
+.sample-bar{
+  position:sticky;top:0;z-index:60;height:var(--banner-h);
+  display:flex;align-items:center;gap:8px;padding:0 14px;
+  background:repeating-linear-gradient(135deg,#3a2400 0 12px,#4a2e00 12px 24px);
+  color:#ffe9b0;font-size:13px;font-weight:700;letter-spacing:-.1px;
+  box-shadow:0 1px 6px rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;
+}
+.sample-bar .dot{width:9px;height:9px;border-radius:50%;background:#ffc043;box-shadow:0 0 0 3px rgba(255,192,67,.22);flex:none}
+.sample-bar b{color:#fff}
+.sample-bar .sep{opacity:.55;font-weight:400}
+.sample-bar .dm{font-weight:500;color:#ffdf9a}
+.sample-bar .tag{font-size:11.5px;font-weight:600;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:2px 9px;color:#ffe9b0}
+@media(max-width:860px){.sample-bar .dm2{display:none}}
+
+/* ───── 로그인 화면 ───── */
+#loginView{min-height:calc(100vh - var(--banner-h));padding:26px 16px 40px;position:relative}
+#loginView::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(900px 420px at 50% -10%,rgba(0,112,184,.16),transparent 70%)}
+.login-wrap{position:relative;max-width:1040px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;min-height:calc(100vh - var(--banner-h) - 110px)}
+@media(max-width:900px){.login-wrap{grid-template-columns:1fr;gap:22px;min-height:0}}
+.hero-side{padding:8px 6px}
+.mark-row{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.mark-row .mk{width:54px;height:54px;border-radius:15px;flex:none;border:1px solid var(--line);
+  background-color:#fff;background-image:var(--ci-mark);background-repeat:no-repeat;
+  background-position:center;background-size:36px 36px;box-shadow:0 8px 22px rgba(0,48,128,.22)}
+.mark-row .who{font-size:13.5px;color:var(--sub);line-height:1.35}
+.mark-row .who b{display:block;color:var(--ink);font-size:16px}
+.hero-side h1{font-size:32px;margin:0 0 8px;letter-spacing:-1px;line-height:1.15}
+.hero-side h1 span{color:var(--brand)}
+.hero-side p.lead{margin:0 0 18px;color:var(--sub);font-size:15px}
+.points{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.points li{display:flex;gap:9px;align-items:flex-start;font-size:14px}
+.points li i{flex:none;width:21px;height:21px;border-radius:50%;background:var(--bluebg);color:var(--blue);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;margin-top:1px}
+.notice{margin-top:20px;border:1px solid #f0d9a4;background:var(--amberbg);color:var(--amber);border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.6;display:flex;gap:9px}
+.notice b{color:#8a5a00}
+
+.login-card{background:var(--card);border-radius:18px;padding:24px 24px 20px;
+  box-shadow:0 18px 50px rgba(0,48,128,.16),0 2px 6px rgba(20,30,50,.06);border:1px solid var(--line);position:relative}
+.login-card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,#003080,#0070b8 55%,#0098d8)}
+.login-card h2{margin:6px 0 4px;font-size:19px}
+.login-card .sub{margin:0 0 14px;color:var(--sub);font-size:13.5px}
+.team-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.team-opt{position:relative;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px 9px;line-height:1.35;transition:border-color .15s,background .15s}
+.team-opt small{display:block;color:var(--sub);font-size:11.5px;font-weight:600;margin-top:3px}
+.team-opt .ttag{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--brand);border-radius:6px;padding:1px 6px;margin-bottom:3px}
+.team-opt b{display:block;font-size:15px;padding-right:20px}
+.team-opt:hover{border-color:#9cc7e6}
+.team-opt.on{border-color:var(--brand);background:var(--bluebg);box-shadow:0 0 0 3px rgba(0,112,184,.12)}
+.team-opt.on .ttag{background:var(--brand2)}
+.team-opt.on::after{content:"✓";position:absolute;right:9px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.login-card label.f{display:block;font-size:13px;color:var(--sub);margin-bottom:11px;font-weight:600}
+.login-card label.f input{display:block;width:100%;margin-top:4px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:15px;color:var(--ink)}
+.login-card label.f input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--bluebg);outline:0}
+.login-err{margin:-2px 0 10px;padding:8px 11px;border-radius:9px;background:var(--redbg);color:var(--red);font-size:13px;font-weight:600;line-height:1.5}
+.login-card .big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:14px 18px;font-size:16.5px;font-weight:800;letter-spacing:-.2px;background:linear-gradient(100deg,#003080,#0070b8 60%,#0098d8);color:#fff;box-shadow:0 8px 20px rgba(0,80,150,.28);transition:transform .12s,filter .15s}
+.login-card .big:hover{filter:brightness(1.07)}
+.login-card .big:active{transform:scale(.99)}
+.hints{margin-top:16px;padding-top:13px;border-top:1px dashed var(--line)}
+.hints .ht{font-size:12.5px;font-weight:700;color:var(--sub);margin:0 0 7px}
+.hint-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 11px;margin-bottom:6px;font-size:13px;transition:border-color .15s,background .15s}
+.hint-row:hover{border-color:var(--brand);background:var(--bluebg)}
+.hint-row .htag{flex:none;align-self:flex-start;margin-top:1px;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;background:var(--brand);color:#fff}
+.hint-row .hacc{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.hint-row .hacc .acc{font-size:13.5px}
+.hint-row .hacc small{color:var(--sub);font-weight:600;font-size:12px}
+.hint-row .htag.b{background:var(--teal)}
+.hint-row .acc{color:var(--ink);font-weight:700}
+.hint-row .acc small{color:var(--sub);font-weight:600}
+.hint-row .go{margin-left:auto;color:var(--brand);font-weight:700;font-size:12px;white-space:nowrap}
+.hint-mini{margin:6px 0 0;font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hint-mini button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:2px 8px;font-size:12px;font-weight:700;color:var(--brand)}
+.hint-mini button:hover{background:var(--bluebg)}
+.login-foot{position:relative;max-width:1040px;margin:22px auto 0;color:var(--sub);font-size:12.5px;text-align:center}
+
+/* ───── 앱 헤더 ───── */
+.top{display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:linear-gradient(100deg,#003080,#0070b8 58%,#0098d8);color:#fff;
+  box-shadow:0 2px 12px rgba(0,48,128,.35);position:sticky;top:var(--banner-h);z-index:20;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.ci-pill{background:#fff;border-radius:10px;padding:4px;display:flex;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2);flex:none}
+.ci-pill .mk{width:30px;height:30px;border-radius:7px;background-color:#fff;background-image:var(--ci-mark);background-repeat:no-repeat;background-position:center;background-size:23px 23px}
+.brand h1{margin:0;font-size:17px;line-height:1.15}
+.brand h1 small{display:block;font-size:11.5px;font-weight:500;color:#cfe6f7}
+.team-chip{font-size:13px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.user-chip{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.role-badge{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.role-badge.lead{background:#ffd66b;color:#5b3b00}
+.role-badge.member{background:var(--graybg);color:var(--gray)}
+.top .role-badge.member{background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.ghost{border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.08);color:#fff;padding:6px 12px;border-radius:8px;font-weight:600;white-space:nowrap}
+.ghost:hover{background:rgba(255,255,255,.2)}
+
+.app-wrap{max-width:1180px;margin:0 auto;padding:16px 16px 10px}
+.iso-banner{display:flex;align-items:flex-start;gap:8px;background:var(--bluebg);border:1px solid #b9dcf5;color:var(--blue);border-radius:11px;padding:9px 13px;font-size:13px;font-weight:600;margin-bottom:12px;line-height:1.5}
+.iso-banner b{color:var(--brand2)}
+
+/* ───── 요약 히어로 ───── */
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:16px;padding:16px 20px;margin-bottom:14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:210px;height:210px;border-radius:50%;background:radial-gradient(var(--bluebg),transparent 70%);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero .greet{font-size:12.5px;color:var(--sub)}
+.hero h2{font-size:21px;margin:2px 0 4px;letter-spacing:-.3px}
+.hero h2 b{color:var(--blue)}
+.hero p{margin:0;color:var(--sub);font-size:13px}
+.stats{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:7px 12px;min-width:78px;text-align:center}
+.stat b{display:block;font-size:19px;line-height:1.2;color:var(--brand2)}
+.stat span{font-size:11.5px;color:var(--sub);font-weight:600}
+.stat.red b{color:var(--red)}
+
+.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:14px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:14px}
+.card-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.card-h h3{margin:0;font-size:16px}
+.cnt{font-size:12px;font-weight:800;color:var(--blue);background:var(--bluebg);border-radius:999px;padding:1px 9px}
+.card-h .note{margin-left:auto;font-size:12px;color:var(--sub);font-weight:600}
+.hint-txt{font-size:12.5px;color:var(--sub);margin:-4px 0 11px;line-height:1.55}
+.empty{color:var(--sub);font-size:13.5px;padding:8px 0}
+
+/* ───── 오늘의 업무 ───── */
+.task-list{list-style:none;margin:0;padding:0}
+.task{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.task:last-child{border-bottom:0}
+.pri{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none;background:var(--gray)}
+.pri.pri-hi{background:var(--red)}
+.pri.pri-mid{background:var(--orange)}
+.pri.pri-lo{background:var(--gray)}
+.task-b{flex:1;min-width:0}
+.task-t{font-weight:700;font-size:14.5px;line-height:1.4}
+.task-t .time{display:inline-block;margin-left:4px;font-size:11.5px;font-weight:800;color:var(--blue);background:var(--bluebg);border-radius:6px;padding:1px 6px;vertical-align:1px}
+.task-m{font-size:12px;color:var(--sub);margin-top:2px}
+.badge{flex:none;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.badge.st-run{background:var(--bluebg);color:var(--blue)}
+.badge.st-wait{background:var(--graybg);color:var(--gray)}
+.badge.st-done{background:var(--greenbg);color:var(--green)}
+.badge.st-late{background:var(--redbg);color:var(--red)}
+.sub-h{font-size:12.5px;font-weight:800;color:var(--red);margin:12px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+
+/* ───── 부재 ───── */
+.abs{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.abs:last-child{border-bottom:0}
+.abs-b{flex:1;min-width:0}
+.abs-t{font-size:14px;font-weight:700}
+.abs-t .date{font-weight:600;font-size:12px;color:var(--sub);margin-left:5px}
+.abs-n{font-size:12.5px;color:var(--sub);margin-top:1px}
+.type{flex:none;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.type-vac{background:var(--bluebg);color:var(--blue)}
+.type-half{background:var(--tealbg);color:var(--teal)}
+.type-out{background:var(--orangebg);color:var(--orange)}
+.type-edu{background:var(--purplebg);color:var(--purple)}
+.type-sick{background:var(--redbg);color:var(--red)}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:var(--brand);line-height:1}
+.av.c0{background:#1d4ed8}.av.c1{background:#0e7490}.av.c2{background:#6d28d9}
+.av.c3{background:#15803d}.av.c4{background:#b45309}.av.c5{background:#be185d}
+.mtitle{font-size:12px;color:var(--sub);font-weight:600}
+
+/* ───── 주간 일정 ───── */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+@media(max-width:760px){.week{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:480px){.week{grid-template-columns:repeat(2,1fr)}}
+.day{border:1px solid var(--line);border-radius:10px;padding:7px 7px 8px;background:var(--bg);min-height:82px}
+.day.today{border-color:var(--brand);background:var(--bluebg);box-shadow:0 0 0 2px rgba(0,112,184,.15)}
+.day-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:5px;gap:2px}
+.day-h b{font-size:13px;white-space:nowrap}
+.day.today .day-h b{color:var(--brand)}
+.day-h span{color:var(--sub);font-size:10.5px;white-space:nowrap}
+.day ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.day li{font-size:11.5px;line-height:1.35;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 5px}
+.day li small{display:block;color:var(--sub);font-size:10.5px}
+.day li.none{background:none;border:0;color:var(--sub);padding:0}
+
+/* ───── 멤버 현황 ───── */
+.mem-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:480px){.mem-grid{grid-template-columns:1fr}}
+.mem{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:8px 10px;background:var(--bg)}
+.mem-b{min-width:0}
+.mem-b b{font-size:14px}
+.mem-b .mt{font-size:12px;color:var(--sub);font-weight:600;margin-left:3px}
+.mem-b .mf{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-badge{font-size:10.5px;font-weight:800;background:var(--greenbg);color:var(--green);border-radius:999px;padding:1px 6px;margin-left:3px;vertical-align:1px}
+
+/* ───── 멤버 관리(팀장 전용) ───── */
+.add-form{display:grid;grid-template-columns:1.2fr .8fr 1.2fr auto;gap:7px;align-items:end;margin-bottom:12px}
+@media(max-width:760px){.add-form{grid-template-columns:1fr 1fr}}
+.add-form label.f{display:block;font-size:12px;font-weight:700;color:var(--sub);margin:0}
+.add-form input,.add-form select{display:block;width:100%;margin-top:3px;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 9px;font-size:13.5px;color:var(--ink)}
+.add-form input:focus,.add-form select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--bluebg);outline:0}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 13px;border-radius:9px;font-weight:700;color:var(--ink);transition:background .15s,transform .1s;white-space:nowrap}
+.btn:hover{background:var(--graybg)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{filter:brightness(1.08);background:var(--brand)}
+.btn.danger{color:var(--red);border-color:#e6b6b6;background:var(--redbg)}
+.btn.danger:hover{background:#fbd9d9}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.mrow{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow-b{flex:1;min-width:0}
+.mrow-b b{font-size:14px}
+.mrow-m{font-size:12px;color:var(--sub);margin-top:1px}
+.lock{font-size:11.5px;font-weight:800;color:var(--sub);background:var(--graybg);border-radius:999px;padding:2px 9px;margin-left:auto}
+.lock-box{border:1px dashed var(--line);background:var(--bg);border-radius:11px;padding:12px 14px;font-size:13px;color:var(--sub);line-height:1.65}
+.lock-box b{color:var(--ink)}
+.member-only-note{font-size:12px;color:var(--sub);margin:8px 0 0}
+
+.foot-note{max-width:1180px;margin:0 auto;padding:4px 16px 34px;color:var(--sub);font-size:12px;text-align:center;line-height:1.6}
+.foot-note b{color:var(--ink)}
+
+/* ───── 대화상자 · 토스트 ───── */
+dialog{border:0;border-radius:16px;padding:0;box-shadow:0 24px 70px rgba(10,30,60,.35);max-width:min(92vw,400px);width:100%;color:var(--ink);background:var(--card)}
+dialog::backdrop{background:rgba(15,25,40,.45)}
+.dlg-in{padding:20px 20px 16px}
+.dlg-in h3{margin:0 0 6px;font-size:17px}
+.dlg-in p{margin:0 0 16px;font-size:13.5px;color:var(--sub);line-height:1.6}
+.dlg-btns{display:flex;gap:8px;justify-content:flex-end}
+.toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:100;display:grid;gap:7px;width:min(92vw,480px)}
+.toast{background:#12304e;color:#fff;font-size:13px;font-weight:600;border-radius:11px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,30,60,.3);line-height:1.5;transition:opacity .25s}
+</style>
+</head>
+<body>
+
+<!-- 샘플 배너: 모든 화면에서 항상 보입니다 -->
+<div class="sample-bar" role="note">
+  <span class="dot"></span>
+  <b>샘플 화면</b><span class="sep">·</span><span class="dm">팀별 로그인 흐름을 보기 위한 가상 데이터입니다</span>
+  <span class="sep dm2">·</span><span class="dm dm2">저장·전송 없음(새로고침 시 초기화)</span>
+  <span class="grow"></span>
+  <span class="tag">단일 HTML · 2026.12.23 샘플</span>
+</div>
+
+<!-- ① 로그인 화면 -->
+<section id="loginView" aria-label="팀별 로그인">
+  <div class="login-wrap">
+    <div class="hero-side">
+      <div class="mark-row">
+        <span class="mk" role="img" aria-label="수원도시공사"></span>
+        <span class="who"><b>수원도시공사 업무챙김판</b>팀별 로그인 샘플</span>
+      </div>
+      <h1>업무 챙김판 <span>팀별 로그인</span></h1>
+      <p class="lead">팀을 고르고 팀 계정으로 로그인하면, <b>그 팀의 업무판만</b> 보입니다.<br>팀이 달라지면 업무·부재·멤버가 서로 섞이지 않는 구조를 샘플로 보여 줍니다.</p>
+      <ul class="points">
+        <li><i>1</i><span>팀 선택 후 로그인 — 그 팀의 업무·부재·일정·멤버만 표시</span></li>
+        <li><i>2</i><span>팀장(관리자)은 「우리 팀 멤버 관리」에서 자기 팀 멤버를 추가·삭제</span></li>
+        <li><i>3</i><span>일반 팀원으로 로그인하면 멤버 관리는 잠김 — 팀장(관리자) 전용</span></li>
+        <li><i>4</i><span>다른 팀 계정으로 로그인하면 그 팀 데이터만 새로 표시 — 팀 간 데이터 격리</span></li>
+      </ul>
+      <div class="notice">
+        <span aria-hidden="true">⚠️</span>
+        <span><b>샘플 화면입니다.</b> 표시되는 팀·멤버·업무·부재·일정은 모두 가상의 샘플이며, 실제 직원 정보나 실제 업무 데이터가 아닙니다. 어떤 내용도 저장·전송되지 않고 외부 연결도 하지 않습니다.</span>
+      </div>
+    </div>
+
+    <form class="login-card" id="loginForm" autocomplete="off" novalidate>
+      <h2>팀별 로그인</h2>
+      <p class="sub">먼저 팀을 고르고, 그 팀의 계정으로 로그인하세요.</p>
+      <div class="team-pick" role="radiogroup" aria-label="팀 선택">
+        <button type="button" class="team-opt on" data-team="jangan" role="radio" aria-checked="true">
+          <span class="ttag">A팀</span><b>장안구민회관</b><small>팀 코드 A-101 · 샘플 멤버 4명</small>
+        </button>
+        <button type="button" class="team-opt" data-team="bteam" role="radio" aria-checked="false">
+          <span class="ttag">B팀</span><b>한빛체육센터(가상)</b><small>팀 코드 B-201 · 샘플 멤버 3명</small>
+        </button>
+      </div>
+      <label class="f">아이디
+        <input id="loginId" type="text" placeholder="예: a_lead" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="f">비밀번호
+        <input id="loginPw" type="password" placeholder="샘플 공통 비밀번호 1234" autocomplete="off">
+      </label>
+      <p class="login-err" id="loginErr" role="alert" hidden></p>
+      <button class="big" type="submit">로그인 <span aria-hidden="true">→</span></button>
+
+      <div class="hints">
+        <p class="ht">테스트 계정 힌트 (누르면 팀·아이디·비밀번호가 자동 입력됩니다)</p>
+        <button type="button" class="hint-row" data-fill-team="jangan" data-fill-id="a_lead" data-fill-pw="1234">
+          <span class="htag">A팀 팀장</span>
+          <span class="hacc"><span class="acc">장안구민회관</span><small>아이디 a_lead · 비번 1234 · 관리자(추가·삭제)</small></span>
+          <span class="go">채우기 →</span>
+        </button>
+        <button type="button" class="hint-row" data-fill-team="bteam" data-fill-id="b_lead" data-fill-pw="1234">
+          <span class="htag b">B팀 팀장</span>
+          <span class="hacc"><span class="acc">한빛체육센터(가상)</span><small>아이디 b_lead · 비번 1234 · 관리자(추가·삭제)</small></span>
+          <span class="go">채우기 →</span>
+        </button>
+        <p class="hint-mini">일반 팀원 계정으로 보기:
+          <button type="button" data-fill-team="jangan" data-fill-id="a_mem1" data-fill-pw="1234">A팀 팀원 a_mem1</button>
+          <button type="button" data-fill-team="bteam" data-fill-id="b_mem1" data-fill-pw="1234">B팀 팀원 b_mem1</button>
+        </p>
+      </div>
+    </form>
+  </div>
+  <p class="login-foot">수원도시공사 업무챙김판 teamTracker · 팀별 로그인 샘플(가상 데이터) · 기존 실제 판과 데이터에는 영향 없음</p>
+</section>
+
+<!-- ② 로그인 후 업무판 -->
+<section id="appView" hidden aria-label="업무판">
+  <header class="top">
+    <div class="brand">
+      <span class="ci-pill"><span class="mk" role="img" aria-label="수원도시공사"></span></span>
+      <h1>업무 챙김판<small>팀별 로그인 샘플 · 가상 데이터</small></h1>
+    </div>
+    <span class="team-chip" id="teamChip"></span>
+    <span class="grow"></span>
+    <span class="user-chip" id="userChip"></span>
+    <button class="ghost" id="btnLogout" type="button">로그아웃</button>
+  </header>
+
+  <div class="app-wrap">
+    <div class="iso-banner" id="isoBanner"></div>
+    <section class="hero" id="hero" aria-label="오늘 요약"></section>
+    <div class="grid">
+      <div>
+        <section class="card" id="todayCard" aria-label="오늘의 업무"></section>
+        <section class="card" id="absCard" aria-label="부재 현황"></section>
+      </div>
+      <div>
+        <section class="card" id="memCard" aria-label="멤버 현황"></section>
+        <section class="card" id="adminCard" aria-label="우리 팀 멤버 관리"></section>
+      </div>
+    </div>
+    <section class="card" id="weekCard" aria-label="주간 일정"></section>
+  </div>
+  <footer class="foot-note" id="appFoot"></footer>
+</section>
+
+<dialog id="confirmDlg" aria-labelledby="dlgTitle">
+  <div class="dlg-in">
+    <h3 id="dlgTitle"></h3>
+    <p id="dlgMsg"></p>
+    <div class="dlg-btns">
+      <button class="btn" type="button" id="dlgCancel">취소</button>
+      <button class="btn danger" type="button" id="dlgOk">삭제</button>
+    </div>
+  </div>
+</dialog>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ═════════════════════════════════════════════════════════════════
+   가상 샘플 데이터 — A팀(장안구민회관)과 B팀(한빛체육센터, 가상)은
+   멤버·업무·부재·주간 일정이 모두 따로 들어 있습니다. 서로 공유하는
+   데이터가 없고, 로그인한 팀의 배열만 화면에 그립니다.
+   · 실제 직원 실명·연락처·실제 업무 데이터와 무관합니다.
+   · 서버·Supabase 연결 없음. 페이지 안의 메모리에서만 바뀝니다.
+   ═════════════════════════════════════════════════════════════════ */
+const TODAY = '2026-12-23';
+const TODAY_LABEL = '2026년 12월 23일 (수)';
+const WEEK = [
+  { date:'2026-12-21', dow:'월' },
+  { date:'2026-12-22', dow:'화' },
+  { date:'2026-12-23', dow:'수' },
+  { date:'2026-12-24', dow:'목' },
+  { date:'2026-12-25', dow:'금' },
+  { date:'2026-12-26', dow:'토' },
+  { date:'2026-12-27', dow:'일' }
+];
+
+const TEAMS = {
+  jangan: {
+    key:'jangan', tag:'A팀', prefix:'a', seq:0,
+    name:'장안구민회관', org:'수원도시공사 장안구민회관', code:'A-101',
+    members:[
+      { id:'a_lead', loginId:'a_lead', pw:'1234', name:'강민재', role:'lead',   title:'팀장', field:'운영 총괄' },
+      { id:'a_mem1', loginId:'a_mem1', pw:'1234', name:'윤서하', role:'member', title:'대리', field:'문화강좌' },
+      { id:'a_mem2', loginId:'a_mem2', pw:'1234', name:'오지호', role:'member', title:'주임', field:'생활체육·시설' },
+      { id:'a_mem3', loginId:'a_mem3', pw:'1234', name:'문채원', role:'member', title:'주임', field:'행정·성과자료' }
+    ],
+    tasks:[
+      { id:'ta01', title:'겨울방학 특강 접수 현황 정리',      ownerId:'a_mem1', due:'2026-12-23', time:'10:00', status:'진행중', priority:'높음' },
+      { id:'ta02', title:'성과공유회 강의실 배치 최종 확인',  ownerId:'a_mem3', due:'2026-12-23', time:'13:00', status:'진행중', priority:'높음' },
+      { id:'ta03', title:'수영 신규접수 안내문 게시',         ownerId:'a_mem2', due:'2026-12-23', status:'대기', priority:'보통' },
+      { id:'ta04', title:'대관 정산서 확인·결재',             ownerId:'a_lead', due:'2026-12-23', time:'16:00', status:'대기', priority:'보통' },
+      { id:'ta05', title:'12월 강사료 지급 목록 취합',        ownerId:'a_mem1', due:'2026-12-24', status:'대기', priority:'높음' },
+      { id:'ta06', title:'헬스장 만족도 조사 문항 검토',      ownerId:'a_mem3', due:'2026-12-24', status:'대기', priority:'낮음' },
+      { id:'ta07', title:'2027년 1분기 주요업무계획 초안',    ownerId:'a_lead', due:'2026-12-26', status:'진행중', priority:'높음' },
+      { id:'ta08', title:'연말 시설 안전점검 일지 취합',      ownerId:'a_mem2', due:'2026-12-22', status:'지연', priority:'높음' },
+      { id:'ta09', title:'12월 문화강좌 출석부 마감',         ownerId:'a_mem1', due:'2026-12-21', status:'완료', priority:'보통' }
+    ],
+    absences:[
+      { memberId:'a_mem3', type:'반차(오후)', date:'2026-12-23', note:'오후 1시부터 휴가' },
+      { memberId:'a_mem1', type:'연차', date:'2026-12-24 ~ 12-25', note:'이틀 연속 휴가' },
+      { memberId:'a_mem2', type:'교육', date:'2026-12-26', note:'시설안전 교육 09:00~18:00' }
+    ],
+    week:{
+      '2026-12-21':[ { title:'주간 업무회의 10:00', ownerId:'all' }, { title:'12월 문화강좌 출석부 마감', ownerId:'a_mem1' } ],
+      '2026-12-22':[ { title:'연말 시설 안전점검', ownerId:'a_mem2' } ],
+      '2026-12-23':[ { title:'겨울방학 특강 접수 정리', ownerId:'a_mem1' }, { title:'성과공유회 준비 점검 14:00', ownerId:'a_mem3' }, { title:'대관 정산 결재 16:00', ownerId:'a_lead' } ],
+      '2026-12-24':[ { title:'강사료 지급 목록 마감', ownerId:'a_mem1' }, { title:'수영 신규접수 오픈 준비', ownerId:'a_mem2' } ],
+      '2026-12-25':[ { title:'성탄절 휴관 안내', ownerId:'a_mem3' } ],
+      '2026-12-26':[ { title:'연말 행사 대관 운영', ownerId:'a_mem2' } ],
+      '2026-12-27':[]
+    }
+  },
+
+  bteam: {
+    key:'bteam', tag:'B팀', prefix:'b', seq:0,
+    name:'한빛체육센터(가상)', org:'한빛체육센터 (가상 기관)', code:'B-201',
+    members:[
+      { id:'b_lead', loginId:'b_lead', pw:'1234', name:'배도윤', role:'lead',   title:'팀장', field:'운영 총괄' },
+      { id:'b_mem1', loginId:'b_mem1', pw:'1234', name:'신하린', role:'member', title:'대리', field:'생활체육' },
+      { id:'b_mem2', loginId:'b_mem2', pw:'1234', name:'조은결', role:'member', title:'주임', field:'시설·대관' }
+    ],
+    tasks:[
+      { id:'tb01', title:'겨울방학 수영특강 시간표 확정',      ownerId:'b_mem1', due:'2026-12-23', time:'11:00', status:'진행중', priority:'높음' },
+      { id:'tb02', title:'체육관 바닥 보수 업체 견적 비교',    ownerId:'b_mem2', due:'2026-12-23', status:'진행중', priority:'보통' },
+      { id:'tb03', title:'센터 연말행사 안내문 발송',          ownerId:'b_lead', due:'2026-12-24', status:'대기', priority:'높음' },
+      { id:'tb04', title:'12월 시설물 점검 결과 보고',         ownerId:'b_mem2', due:'2026-12-22', status:'지연', priority:'높음' },
+      { id:'tb05', title:'2027년 프로그램 운영계획 수립',      ownerId:'b_lead', due:'2026-12-27', status:'진행중', priority:'보통' },
+      { id:'tb06', title:'회원 만족도 설문 결과 정리',         ownerId:'b_mem1', due:'2026-12-26', status:'대기', priority:'낮음' },
+      { id:'tb07', title:'대관료 정산 마감',                   ownerId:'b_mem2', due:'2026-12-25', status:'대기', priority:'보통' },
+      { id:'tb08', title:'수영장 수질검사 일지 제출',          ownerId:'b_mem1', due:'2026-12-21', status:'완료', priority:'보통' }
+    ],
+    absences:[
+      { memberId:'b_mem1', type:'외근', date:'2026-12-23', note:'유사 센터 벤치마킹 10:00~15:00' },
+      { memberId:'b_mem2', type:'연차', date:'2026-12-24', note:'종일' }
+    ],
+    week:{
+      '2026-12-21':[ { title:'주간 회의 10:00', ownerId:'all' }, { title:'수질검사 일지 제출', ownerId:'b_mem1' } ],
+      '2026-12-22':[ { title:'시설물 점검 결과 보고', ownerId:'b_mem2' } ],
+      '2026-12-23':[ { title:'수영특강 시간표 확정 11:00', ownerId:'b_mem1' }, { title:'바닥 보수 견적 비교', ownerId:'b_mem2' } ],
+      '2026-12-24':[ { title:'연말행사 안내문 발송', ownerId:'b_lead' } ],
+      '2026-12-25':[ { title:'성탄절 휴관 안내', ownerId:'all' } ],
+      '2026-12-26':[ { title:'겨울방학 특강 접수 시작', ownerId:'b_mem1' } ],
+      '2026-12-27':[]
+    }
+  }
+};
+
+/* ── 상태: 팀 데이터는 페이지 메모리에서만 바뀝니다(저장·전송 없음) ── */
+const state = {
+  loginTeam: 'jangan',
+  session: null,                      // { teamKey, memberId }
+  teams: JSON.parse(JSON.stringify(TEAMS))
+};
+let pendingDelete = null;
+
+const ST_CLS = { '진행중':'st-run', '대기':'st-wait', '완료':'st-done', '지연':'st-late' };
+const PRI_CLS = { '높음':'pri-hi', '보통':'pri-mid', '낮음':'pri-lo' };
+const TYPE_CLS = { '연차':'type-vac', '반차':'type-half', '외근':'type-out', '교육':'type-edu', '병가':'type-sick' };
+
+function $(id){ return document.getElementById(id); }
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+  });
+}
+function memberOf(team, id){ return team.members.find(function(m){ return m.id === id; }) || null; }
+function avClass(team, id){
+  const i = team.members.findIndex(function(m){ return m.id === id; });
+  return 'c' + (i < 0 ? 5 : i % 6);
+}
+function ownerLabel(team, ownerId){
+  if (ownerId === 'all') return '전원';
+  const m = memberOf(team, ownerId);
+  return m ? (m.name + ' ' + m.title) : '삭제된 멤버';
+}
+function current(){
+  if (!state.session) return null;
+  const team = state.teams[state.session.teamKey];
+  if (!team) return null;
+  const me = team.members.find(function(m){ return m.id === state.session.memberId; });
+  if (!me) return null;
+  return { team: team, me: me, isLead: me.role === 'lead' };
+}
+function toast(msg){
+  const box = $('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(function(){ el.style.opacity = '0'; }, 3400);
+  setTimeout(function(){ el.remove(); }, 3800);
+}
+
+/* ═══════════════════ 로그인 화면 ═══════════════════ */
+function syncTeamPick(){
+  document.querySelectorAll('.team-opt').forEach(function(btn){
+    const on = btn.dataset.team === state.loginTeam;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+}
+function handleLogin(e){
+  if (e) e.preventDefault();
+  const errEl = $('loginErr');
+  const id = $('loginId').value.trim();
+  const pw = $('loginPw').value;
+  if (!state.loginTeam || !state.teams[state.loginTeam]) {
+    errEl.textContent = '팀을 먼저 선택해 주세요.'; errEl.hidden = false; return;
+  }
+  if (!id || !pw) {
+    errEl.textContent = '아이디와 비밀번호를 모두 입력해 주세요.'; errEl.hidden = false; return;
+  }
+  const team = state.teams[state.loginTeam];
+  const m = team.members.find(function(x){
+    return x.loginId.toLowerCase() === id.toLowerCase() && x.pw === pw;
+  });
+  if (!m) {
+    const otherKey = Object.keys(state.teams).find(function(k){ return k !== state.loginTeam; });
+    const otherTeam = state.teams[otherKey];
+    const inOther = otherTeam && otherTeam.members.find(function(x){
+      return x.loginId.toLowerCase() === id.toLowerCase();
+    });
+    if (inOther) {
+      errEl.textContent = '이 계정은 ' + otherTeam.tag + '(' + otherTeam.name + ') 소속입니다. 팀을 ' + otherTeam.tag + '으로 바꿔 로그인하세요. (팀 계정은 서로 섞이지 않습니다)';
+    } else if (team.members.some(function(x){ return x.loginId.toLowerCase() === id.toLowerCase(); })) {
+      errEl.textContent = '비밀번호가 맞지 않습니다. (샘플 공통 비밀번호: 1234)';
+    } else {
+      errEl.textContent = team.tag + '(' + team.name + ')에는 이 아이디의 계정이 없습니다. 아래 테스트 계정 힌트를 눌러 보세요.';
+    }
+    errEl.hidden = false;
+    return;
+  }
+  errEl.hidden = true;
+  state.session = { teamKey: state.loginTeam, memberId: m.id };
+  $('loginPw').value = '';
+  showApp();
+}
+function showApp(){
+  $('loginView').hidden = true;
+  $('appView').hidden = false;
+  renderApp();
+  window.scrollTo(0, 0);
+}
+function logout(){
+  state.session = null;
+  pendingDelete = null;
+  const dlg = $('confirmDlg');
+  if (dlg.open) dlg.close();
+  $('appView').hidden = true;
+  $('loginView').hidden = false;
+  $('loginErr').hidden = true;
+  syncTeamPick();
+  window.scrollTo(0, 0);
+  $('loginId').focus();
+}
+
+/* ═══════════════════ 로그인 후 업무판 ═══════════════════ */
+function taskRow(team, t, showDue){
+  const owner = memberOf(team, t.ownerId);
+  const ownerName = owner ? (owner.name + ' ' + owner.title) : '삭제된 멤버';
+  const stCls = ST_CLS[t.status] || 'st-wait';
+  const priCls = PRI_CLS[t.priority] || 'pri-mid';
+  const time = t.time ? '<span class="time">' + esc(t.time) + '</span>' : '';
+  const due = showDue ? ' · 마감 ' + esc(t.due.slice(5).replace('-', '/')) : '';
+  return '<li class="task">' +
+    '<span class="pri ' + priCls + '" title="우선순위 ' + esc(t.priority) + '"></span>' +
+    '<div class="task-b"><div class="task-t">' + esc(t.title) + time + '</div>' +
+    '<div class="task-m">' + esc(ownerName) + ' · 우선순위 ' + esc(t.priority) + due + '</div></div>' +
+    '<span class="badge ' + stCls + '">' + esc(t.status) + '</span></li>';
+}
+
+function renderApp(){
+  const ctx = current();
+  if (!ctx) { logout(); return; }
+  const team = ctx.team, me = ctx.me, isLead = ctx.isLead;
+
+  /* 헤더 */
+  $('teamChip').textContent = team.tag + ' · ' + team.name;
+  $('userChip').innerHTML = esc(me.name) + ' ' + esc(me.title) +
+    ' <span class="role-badge ' + (isLead ? 'lead' : 'member') + '">' + (isLead ? '★ 관리자(팀장)' : '팀원') + '</span>';
+  $('isoBanner').innerHTML = '<span aria-hidden="true">🔒</span><span><b>' + esc(team.tag) + ' · ' + esc(team.name) +
+    '</b> 전용 화면입니다 — 다른 팀의 업무·부재·멤버 데이터는 이 로그인에 표시되지 않습니다.</span>';
+
+  /* 요약 */
+  const todayTasks = team.tasks.filter(function(t){ return t.due === TODAY; })
+    .sort(function(a, b){ return (a.time || '99:99').localeCompare(b.time || '99:99'); });
+  const lateTasks = team.tasks.filter(function(t){ return t.due < TODAY && t.status !== '완료'; });
+  const todayAbs = team.absences.filter(function(a){ return (a.date || '').indexOf(TODAY) >= 0; });
+  const todoToday = todayTasks.filter(function(t){ return t.status !== '완료'; }).length;
+
+  $('hero').innerHTML =
+    '<div><div class="greet">' + TODAY_LABEL + ' · 샘플 기준일</div>' +
+    '<h2>' + esc(me.name) + ' ' + esc(me.title) + '님, 오늘 챙길 일은 <b>' + todoToday + '건</b>입니다</h2>' +
+    '<p>' + esc(team.tag) + ' ' + esc(team.name) + ' 업무판 · 로그인 계정 ' + esc(me.loginId) + ' (' + (isLead ? '관리자' : '팀원') + ')</p></div>' +
+    '<div class="stats">' +
+      '<div class="stat"><b>' + todayTasks.length + '</b><span>오늘 업무</span></div>' +
+      '<div class="stat' + (lateTasks.length ? ' red' : '') + '"><b>' + lateTasks.length + '</b><span>지연 업무</span></div>' +
+      '<div class="stat"><b>' + todayAbs.length + '</b><span>오늘 부재</span></div>' +
+      '<div class="stat"><b>' + team.members.length + '</b><span>팀원</span></div>' +
+    '</div>';
+
+  /* 오늘의 업무 */
+  const todayHtml = todayTasks.length
+    ? todayTasks.map(function(t){ return taskRow(team, t, false); }).join('')
+    : '<li class="empty">오늘 마감 업무가 없습니다.</li>';
+  const lateHtml = lateTasks.length
+    ? '<div class="sub-h">지연 업무 ' + lateTasks.length + '건 — 마감일이 지났습니다</div>' +
+      '<ul class="task-list">' + lateTasks.map(function(t){ return taskRow(team, t, true); }).join('') + '</ul>'
+    : '';
+  $('todayCard').innerHTML =
+    '<div class="card-h"><h3>오늘의 업무</h3><span class="cnt">' + todayTasks.length + '건</span>' +
+    '<span class="note">' + TODAY_LABEL + '</span></div>' +
+    '<ul class="task-list">' + todayHtml + '</ul>' + lateHtml;
+
+  /* 부재 현황 */
+  const absSorted = team.absences.slice().sort(function(a, b){ return (a.date || '').localeCompare(b.date || ''); });
+  const absHtml = absSorted.map(function(a){
+    const m = memberOf(team, a.memberId);
+    const key = TYPE_CLS[String(a.type).split('(')[0]] || 'type-vac';
+    const dateText = String(a.date || '').replace(TODAY, '오늘(12/23)');
+    const isToday = (a.date || '').indexOf(TODAY) >= 0;
+    return '<div class="abs">' +
+      '<span class="av ' + avClass(team, a.memberId) + '">' + esc(m ? m.name.slice(0, 1) : '?') + '</span>' +
+      '<div class="abs-b"><div class="abs-t">' + esc(m ? m.name : '삭제된 멤버') +
+        (m ? ' <span class="mtitle">' + esc(m.title) + '</span>' : '') +
+        '<span class="date">' + esc(dateText) + (isToday ? ' · 오늘' : '') + '</span></div>' +
+      '<div class="abs-n">' + esc(a.note || '') + '</div></div>' +
+      '<span class="type ' + key + '">' + esc(a.type) + '</span></div>';
+  }).join('');
+  $('absCard').innerHTML =
+    '<div class="card-h"><h3>부재 현황</h3><span class="cnt">' + team.absences.length + '건</span>' +
+    '<span class="note">오늘 부재 ' + todayAbs.length + '명</span></div>' +
+    (absHtml ? absHtml : '<p class="empty">등록된 부재가 없습니다.</p>');
+
+  /* 주간 일정 */
+  const weekHtml = WEEK.map(function(d){
+    const items = team.week[d.date] || [];
+    const lis = items.length
+      ? items.map(function(it){
+          const m = it.ownerId === 'all' ? null : memberOf(team, it.ownerId);
+          const owner = it.ownerId === 'all' ? '전원' : (m ? m.name : '삭제된 멤버');
+          return '<li>' + esc(it.title) + '<small>' + esc(owner) + '</small></li>';
+        }).join('')
+      : '<li class="none">—</li>';
+    return '<div class="day' + (d.date === TODAY ? ' today' : '') + '">' +
+      '<div class="day-h"><b>' + d.dow + (d.date === TODAY ? ' · 오늘' : '') + '</b>' +
+      '<span>' + d.date.slice(5).replace('-', '/') + '</span></div>' +
+      '<ul>' + lis + '</ul></div>';
+  }).join('');
+  $('weekCard').innerHTML =
+    '<div class="card-h"><h3>주간 일정</h3><span class="cnt">' + esc(team.tag) + '</span>' +
+    '<span class="note">12/21(월) ~ 12/27(일)</span></div><div class="week">' + weekHtml + '</div>';
+
+  /* 멤버 현황 */
+  const memHtml = team.members.map(function(m){
+    return '<div class="mem"><span class="av ' + avClass(team, m.id) + '">' + esc(m.name.slice(0, 1)) + '</span>' +
+      '<div class="mem-b"><div><b>' + esc(m.name) + '</b><span class="mt">' + esc(m.title) + '</span>' +
+      (m.role === 'lead' ? ' <span class="role-badge lead">관리자</span>' : '') +
+      (m.id === me.id ? ' <span class="me-badge">나</span>' : '') + '</div>' +
+      '<div class="mf">' + esc(m.field) + ' · ' + esc(m.loginId) + '</div></div></div>';
+  }).join('');
+  $('memCard').innerHTML =
+    '<div class="card-h"><h3>멤버 현황</h3><span class="cnt">' + team.members.length + '명</span>' +
+    '<span class="note">' + esc(team.tag) + ' 멤버만 표시</span></div><div class="mem-grid">' + memHtml + '</div>';
+
+  /* 우리 팀 멤버 관리 — 팀장(관리자)만 */
+  renderAdmin(team, me, isLead);
+
+  $('appFoot').innerHTML = '<b>샘플 화면</b> · 표시된 팀·멤버·업무·부재·일정은 모두 가상의 샘플 데이터입니다 · ' +
+    '저장·전송 없음(새로고침하면 처음 샘플 상태로) · 외부 연결 없음 · 기존 실제 판과 데이터에는 영향 없음';
+}
+
+function renderAdmin(team, me, isLead){
+  if (!isLead) {
+    $('adminCard').innerHTML =
+      '<div class="card-h"><h3>우리 팀 멤버 관리</h3><span class="lock">🔒 팀장(관리자) 전용</span></div>' +
+      '<div class="lock-box">멤버 <b>추가·삭제</b>는 <b>팀장(관리자)</b>만 할 수 있습니다. 지금은 <b>팀원</b>으로 로그인했습니다.<br>' +
+      '팀장 계정 <b>' + esc(team.prefix) + '_lead</b> / 1234 로 로그인하면 이 자리에서 ' + esc(team.tag) +
+      ' 멤버를 추가·삭제할 수 있습니다. <br>(다른 팀 멤버는 이 화면에 보이지 않습니다.)</div>';
+    return;
+  }
+  const rows = team.members.map(function(m){
+    const isMe = m.id === me.id;
+    return '<div class="mrow" data-member-row="' + esc(m.id) + '">' +
+      '<span class="av ' + avClass(team, m.id) + '">' + esc(m.name.slice(0, 1)) + '</span>' +
+      '<div class="mrow-b"><div><b>' + esc(m.name) + '</b> <span class="mtitle">' + esc(m.title) + '</span>' +
+        (m.role === 'lead' ? ' <span class="role-badge lead">관리자</span>' : '') +
+        (isMe ? ' <span class="me-badge">나</span>' : '') + '</div>' +
+      '<div class="mrow-m">' + esc(m.field) + ' · 아이디 ' + esc(m.loginId) + ' · 비밀번호 ' + esc(m.pw) + '</div></div>' +
+      (isMe
+        ? '<button class="btn sm" type="button" disabled title="로그인한 본인은 삭제할 수 없습니다">본인</button>'
+        : '<button class="btn sm danger" type="button" data-del="' + esc(m.id) + '">삭제</button>') +
+      '</div>';
+  }).join('');
+  $('adminCard').innerHTML =
+    '<div class="card-h"><h3>우리 팀 멤버 관리</h3><span class="cnt">' + team.members.length + '명</span>' +
+    '<span class="role-badge lead">★ 관리자(팀장)만</span></div>' +
+    '<p class="hint-txt">' + esc(team.tag) + '(' + esc(team.name) + ') 멤버만 추가·삭제할 수 있습니다. 다른 팀 멤버는 여기에 보이지 않습니다. ' +
+    '변경은 이 화면에서만 유지되고 새로고침하면 처음 샘플 상태로 돌아갑니다.</p>' +
+    '<form id="addMemberForm" class="add-form" autocomplete="off">' +
+      '<label class="f">이름<input name="name" id="addName" type="text" maxlength="12" placeholder="예: 새멤버" required></label>' +
+      '<label class="f">직급<select name="title" id="addTitle"><option>주임</option><option>대리</option><option>과장</option><option>실무원</option></select></label>' +
+      '<label class="f">담당 분야<input name="field" id="addField" type="text" maxlength="20" placeholder="예: 문화강좌"></label>' +
+      '<button class="btn primary" type="submit">＋ 멤버 추가</button>' +
+    '</form>' +
+    '<div class="members-list" id="adminMemberList">' + rows + '</div>' +
+    '<p class="member-only-note">※ 추가한 멤버는 자동으로 팀원(일반) 권한이며, 아이디는 ' + esc(team.prefix) + '_new번호 / 비밀번호 1234로 만들어집니다. 이 화면에서 로그아웃 후 그 아이디로 로그인해 볼 수 있습니다.</p>';
+}
+
+/* ═══════════════════ 이벤트 ═══════════════════ */
+$('loginForm').addEventListener('submit', handleLogin);
+
+document.querySelectorAll('.team-opt').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    state.loginTeam = btn.dataset.team;
+    syncTeamPick();
+    $('loginErr').hidden = true;
+  });
+});
+
+document.querySelectorAll('[data-fill-id]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    state.loginTeam = btn.dataset.fillTeam;
+    syncTeamPick();
+    $('loginId').value = btn.dataset.fillId;
+    $('loginPw').value = btn.dataset.fillPw;
+    $('loginErr').hidden = true;
+    $('loginId').focus();
+  });
+});
+
+$('btnLogout').addEventListener('click', logout);
+
+$('adminCard').addEventListener('submit', function(e){
+  if (!e.target || e.target.id !== 'addMemberForm') return;
+  e.preventDefault();
+  const ctx = current();
+  if (!ctx || !ctx.isLead) { toast('멤버 관리 권한이 없습니다. (팀장 전용)'); return; }
+  const team = ctx.team;
+  const fd = new FormData(e.target);
+  const name = String(fd.get('name') || '').trim();
+  const title = String(fd.get('title') || '주임');
+  const field = String(fd.get('field') || '').trim() || '미지정';
+  if (!name) { toast('이름을 입력해 주세요.'); return; }
+  if (team.members.some(function(m){ return m.name === name; })) {
+    toast('이미 ' + team.tag + '에 같은 이름의 멤버가 있습니다.');
+    return;
+  }
+  let n = (team.seq || 0) + 1;
+  let loginId = team.prefix + '_new' + n;
+  while (team.members.some(function(m){ return m.loginId === loginId; })) {
+    n++; loginId = team.prefix + '_new' + n;
+  }
+  team.seq = n;
+  team.members.push({ id: loginId, loginId: loginId, pw: '1234', name: name, role: 'member', title: title, field: field });
+  renderApp();
+  toast(name + ' 멤버를 ' + team.tag + '(' + team.name + ')에 추가했습니다. 로그인 아이디 ' + loginId + ' / 비밀번호 1234');
+});
+
+$('adminCard').addEventListener('click', function(e){
+  const btn = e.target.closest ? e.target.closest('[data-del]') : null;
+  if (!btn) return;
+  const ctx = current();
+  if (!ctx || !ctx.isLead) { toast('팀장(관리자)만 멤버를 삭제할 수 있습니다.'); return; }
+  const m = memberOf(ctx.team, btn.dataset.del);
+  if (!m) return;
+  if (m.id === ctx.me.id) { toast('로그인한 본인은 삭제할 수 없습니다.'); return; }
+  pendingDelete = m.id;
+  $('dlgTitle').textContent = '팀 멤버 삭제';
+  $('dlgMsg').innerHTML = '<b>' + esc(m.name) + ' ' + esc(m.title) + '</b> 멤버를 <b>' +
+    esc(ctx.team.tag) + '(' + esc(ctx.team.name) + ')</b>에서 삭제할까요?<br>' +
+    '이 샘플에서는 이 화면에서만 삭제되고, 새로고침하면 처음 샘플 상태로 돌아옵니다.';
+  $('confirmDlg').showModal();
+});
+
+$('dlgCancel').addEventListener('click', function(){
+  pendingDelete = null;
+  $('confirmDlg').close();
+});
+
+$('dlgOk').addEventListener('click', function(){
+  const ctx = current();
+  let removedName = null;
+  if (ctx && ctx.isLead && pendingDelete && pendingDelete !== ctx.me.id) {
+    const m = memberOf(ctx.team, pendingDelete);
+    if (m) {
+      ctx.team.members = ctx.team.members.filter(function(x){ return x.id !== pendingDelete; });
+      removedName = m.name;
+    }
+  }
+  pendingDelete = null;
+  $('confirmDlg').close();
+  renderApp();
+  if (removedName) toast(removedName + ' 멤버를 ' + ctx.team.tag + '에서 삭제했습니다.');
+});
+
+$('confirmDlg').addEventListener('cancel', function(){ pendingDelete = null; });
+
+syncTeamPick();
+})();
+</script>
+</body>
+</html>
