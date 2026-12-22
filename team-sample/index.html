@@ -247,6 +247,93 @@ button{cursor:pointer}
 .foot-note{max-width:1180px;margin:0 auto;padding:4px 16px 34px;color:var(--sub);font-size:12px;text-align:center;line-height:1.6}
 .foot-note b{color:var(--ink)}
 
+
+/* ───── 총관리자 · 팀원 등록 승인 흐름 ───── */
+.team-opt.wide{grid-column:1/-1}
+.team-opt.master{background:linear-gradient(100deg,#f5f2ff,#f8faff);border-color:#cfc6ea}
+.team-opt.master.on{border-color:var(--purple);background:var(--purplebg);box-shadow:0 0 0 3px rgba(107,63,176,.12)}
+.team-opt.master .ttag{background:var(--purple)}
+.team-opt.master.on .ttag{background:#4c2a8a}
+.team-opt.master.on::after{background:var(--purple)}
+.hint-row .htag.m{background:var(--purple)}
+.hint-row .htag.m2{background:#4c2a8a}
+.flow-strip{display:flex;align-items:stretch;gap:6px;margin:0 0 15px;flex-wrap:wrap}
+.flow-step{flex:1;min-width:132px;display:flex;gap:7px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 9px;box-shadow:var(--shadow)}
+.flow-step > b{flex:none;width:20px;height:20px;border-radius:50%;background:var(--purplebg);color:var(--purple);font-size:11.5px;display:grid;place-items:center;margin-top:1px}
+.flow-step span{font-size:11.5px;color:var(--sub);line-height:1.35;display:block}
+.flow-step span b{display:block;color:var(--ink);font-size:12.5px}
+.flow-arrow{align-self:center;color:var(--sub);font-weight:800;font-size:13px}
+.role-badge.master{background:#efe6fb;color:#4c2a8a}
+.top .role-badge.master{background:#ffd66b;color:#5b3b00}
+.team-form{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:7px;align-items:end;margin-bottom:8px}
+@media(max-width:760px){.team-form{grid-template-columns:1fr 1fr}}
+.team-form label.f{display:block;font-size:12px;font-weight:700;color:var(--sub);margin:0}
+.team-form input{display:block;width:100%;margin-top:3px;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 9px;font-size:13.5px;color:var(--ink)}
+.team-form input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--bluebg);outline:0}
+.team-row{padding:10px 0;border-bottom:1px dashed var(--line)}
+.team-row:last-child{border-bottom:0}
+.team-row-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.team-row-h .ttag{font-size:11px;font-weight:800;color:#fff;background:var(--brand);border-radius:6px;padding:1px 6px}
+.team-row-h b{font-size:14.5px}
+.team-row-h .tcode{font-size:11.5px;font-weight:700;color:var(--sub);background:var(--graybg);border-radius:6px;padding:1px 6px}
+.team-row-m{font-size:12.5px;color:var(--sub);margin:3px 0 5px;line-height:1.5}
+.team-row-m b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11.5px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--ink)}
+.chip.lead{background:var(--amberbg);border-color:#eed99a;color:var(--amber)}
+.req{display:flex;align-items:center;gap:7px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.req:last-child{border-bottom:0}
+.req-b{flex:1;min-width:170px}
+.req-b b{font-size:14px}
+.req-m{font-size:12px;color:var(--sub);margin-top:1px;line-height:1.45}
+.ttag-inline{font-size:11px;font-weight:800;color:#fff;background:var(--brand);border-radius:6px;padding:1px 6px;flex:none;align-self:flex-start;margin-top:2px}
+.subhead{font-size:12.5px;font-weight:800;color:var(--ink);margin:12px 0 4px;display:flex;align-items:center;gap:6px}
+.pend{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.pend:last-child{border-bottom:0}
+.pend-b{flex:1;min-width:150px}
+.pend-b b{font-size:13.5px}
+.hist{display:flex;align-items:center;gap:7px;padding:6px 0;font-size:12.5px;border-bottom:1px dashed var(--line);line-height:1.45}
+.hist:last-child{border-bottom:0}
+.hint-txt b{color:var(--ink)}
+
+
+/* ───── 회원가입 · 승인 대기 화면 ───── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.login-card label.f select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 10px;font-size:14.5px;color:var(--ink)}
+.login-card label.f select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--bluebg);outline:0}
+.signup-link{margin:12px 0 0;text-align:center;font-size:13px;color:var(--sub)}
+.signup-link button{border:0;background:none;color:var(--brand);font-weight:800;text-decoration:underline;padding:0 2px}
+#signupView{min-height:calc(100vh - var(--banner-h));padding:26px 16px 40px;position:relative}
+#signupView::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 420px at 50% -10%,rgba(107,63,176,.12),transparent 70%)}
+#pendingView{min-height:calc(100vh - var(--banner-h));padding:30px 16px 40px;position:relative}
+#pendingView::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 420px at 50% -10%,rgba(0,112,184,.14),transparent 70%)}
+.pending-wrap{position:relative;max-width:720px;margin:0 auto}
+.pending-wrap .mark-row{margin:2px 0 16px}
+.pending-card{background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,48,128,.14),0 2px 6px rgba(20,30,50,.06);padding:26px 26px 22px;text-align:center;position:relative;overflow:hidden}
+.pending-card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#003080,#0070b8 55%,#0098d8)}
+.pending-ic{font-size:40px;line-height:1;margin:4px 0 8px}
+.pending-card h1{font-size:24px;margin:0 0 6px;letter-spacing:-.5px}
+.pending-sub{color:var(--sub);font-size:14px;margin:0 0 16px;line-height:1.55}
+.pending-steps{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.pstep{font-size:12px;font-weight:700;color:var(--sub);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 10px;display:inline-flex;gap:5px;align-items:center}
+.pstep b{width:17px;height:17px;border-radius:50%;background:var(--graybg);color:var(--gray);display:grid;place-items:center;font-size:10.5px}
+.pstep.done{color:var(--green);border-color:#b9dfc8;background:var(--greenbg)}
+.pstep.done b{background:var(--green);color:#fff}
+.pstep.now{color:#5b3b00;border-color:#eed99a;background:var(--amberbg)}
+.pstep.now b{background:#b07a00;color:#fff}
+.parrow{color:var(--sub);font-weight:800;font-size:12px}
+.pending-info{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;margin-bottom:14px}
+.pi-row{display:flex;gap:10px;font-size:13.5px;align-items:flex-start}
+.pi-row .k{flex:none;width:76px;color:var(--sub);font-weight:700}
+.pi-row .v{font-weight:700;word-break:break-all}
+.pending-note{text-align:left;font-size:13px;color:var(--sub);line-height:1.65;border:1px dashed var(--line);border-radius:11px;padding:11px 13px;margin-bottom:16px}
+.pending-note b{color:var(--ink)}
+.pending-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sg-controls{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.sg-controls select{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:3px 6px;font-size:12px;color:var(--ink)}
+@media(max-width:480px){.two-col{grid-template-columns:1fr}}
+.flow-cap{font-size:11.5px;font-weight:800;color:var(--sub);margin:0 0 5px;letter-spacing:-.1px}
+.req-acts{display:flex;gap:5px;flex:none;margin-left:auto}
 /* ───── 대화상자 · 토스트 ───── */
 dialog{border:0;border-radius:16px;padding:0;box-shadow:0 24px 70px rgba(10,30,60,.35);max-width:min(92vw,400px);width:100%;color:var(--ink);background:var(--card)}
 dialog::backdrop{background:rgba(15,25,40,.45)}
@@ -278,12 +365,31 @@ dialog::backdrop{background:rgba(15,25,40,.45)}
         <span class="who"><b>수원도시공사 업무챙김판</b>팀별 로그인 샘플</span>
       </div>
       <h1>업무 챙김판 <span>팀별 로그인</span></h1>
-      <p class="lead">팀을 고르고 팀 계정으로 로그인하면, <b>그 팀의 업무판만</b> 보입니다.<br>팀이 달라지면 업무·부재·멤버가 서로 섞이지 않는 구조를 샘플로 보여 줍니다.</p>
+      <p class="lead">팀을 고르고 팀 계정으로 로그인하면, <b>그 팀의 업무판만</b> 보입니다.<br>총관리자가 팀과 담당자를 정하고, 담당자가 올린 팀원과 회원가입 신청을 승인하는 흐름입니다.</p>
+      <div class="flow-cap">① 팀·담당자 관리 흐름</div>
+      <div class="flow-strip" aria-label="팀·담당자 흐름">
+        <span class="flow-step"><b>1</b><span><b>총관리자</b>새 팀 만들기 · 담당자(팀장) 지정</span></span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-step"><b>2</b><span><b>담당자(팀장)</b>자기 팀원 등록 올리기</span></span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-step"><b>3</b><span><b>총관리자 승인</b>그 팀 멤버로 확정</span></span>
+      </div>
+      <div class="flow-cap">② 회원가입 → 승인 → 로그인 흐름</div>
+      <div class="flow-strip" aria-label="회원가입 흐름">
+        <span class="flow-step"><b>1</b><span><b>회원가입 신청</b>이름·이메일·비번·희망 팀</span></span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-step"><b>2</b><span><b>승인 대기 화면</b>바로는 판이 열리지 않음</span></span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-step"><b>3</b><span><b>관리자 승인</b>총관리자 또는 해당 팀 담당자</span></span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-step"><b>4</b><span><b>로그인</b>정해진 팀의 업무판으로</span></span>
+      </div>
       <ul class="points">
-        <li><i>1</i><span>팀 선택 후 로그인 — 그 팀의 업무·부재·일정·멤버만 표시</span></li>
-        <li><i>2</i><span>팀장(관리자)은 「우리 팀 멤버 관리」에서 자기 팀 멤버를 추가·삭제</span></li>
-        <li><i>3</i><span>일반 팀원으로 로그인하면 멤버 관리는 잠김 — 팀장(관리자) 전용</span></li>
-        <li><i>4</i><span>다른 팀 계정으로 로그인하면 그 팀 데이터만 새로 표시 — 팀 간 데이터 격리</span></li>
+        <li><i>1</i><span>총관리자 계정(<b>master</b>): 새 팀 만들기 · 담당자(팀장) 지정 · 승인 대기 목록</span></li>
+        <li><i>2</i><span>담당자(팀장): 자기 팀원 등록 올리기 → 총관리자가 승인</span></li>
+        <li><i>3</i><span>회원가입: 이름·이메일·비번·희망 팀 → <b>「승인 대기」</b> 화면, 승인 전에는 판이 열리지 않음</span></li>
+        <li><i>4</i><span>총관리자·담당자가 승인하면 <b>팀·역할</b>이 정해지고 그 이메일로 로그인 가능</span></li>
+        <li><i>5</i><span>팀별 업무·부재·멤버는 로그인한 팀만 보임 — 서로 섞이지 않음</span></li>
       </ul>
       <div class="notice">
         <span aria-hidden="true">⚠️</span>
@@ -294,14 +400,7 @@ dialog::backdrop{background:rgba(15,25,40,.45)}
     <form class="login-card" id="loginForm" autocomplete="off" novalidate>
       <h2>팀별 로그인</h2>
       <p class="sub">먼저 팀을 고르고, 그 팀의 계정으로 로그인하세요.</p>
-      <div class="team-pick" role="radiogroup" aria-label="팀 선택">
-        <button type="button" class="team-opt on" data-team="jangan" role="radio" aria-checked="true">
-          <span class="ttag">A팀</span><b>장안구민회관</b><small>팀 코드 A-101 · 샘플 멤버 4명</small>
-        </button>
-        <button type="button" class="team-opt" data-team="bteam" role="radio" aria-checked="false">
-          <span class="ttag">B팀</span><b>한빛체육센터(가상)</b><small>팀 코드 B-201 · 샘플 멤버 3명</small>
-        </button>
-      </div>
+      <div class="team-pick" role="radiogroup" aria-label="팀 선택" id="teamPick"></div>
       <label class="f">아이디
         <input id="loginId" type="text" placeholder="예: a_lead" autocomplete="off" spellcheck="false">
       </label>
@@ -310,27 +409,127 @@ dialog::backdrop{background:rgba(15,25,40,.45)}
       </label>
       <p class="login-err" id="loginErr" role="alert" hidden></p>
       <button class="big" type="submit">로그인 <span aria-hidden="true">→</span></button>
+      <p class="signup-link">계정이 없나요? <button type="button" id="btnGoSignup">회원가입 →</button></p>
 
       <div class="hints">
         <p class="ht">테스트 계정 힌트 (누르면 팀·아이디·비밀번호가 자동 입력됩니다)</p>
         <button type="button" class="hint-row" data-fill-team="jangan" data-fill-id="a_lead" data-fill-pw="1234">
           <span class="htag">A팀 팀장</span>
-          <span class="hacc"><span class="acc">장안구민회관</span><small>아이디 a_lead · 비번 1234 · 관리자(추가·삭제)</small></span>
+          <span class="hacc"><span class="acc">장안구민회관</span><small>아이디 a_lead · 비번 1234 · 관리자(팀장)</small></span>
           <span class="go">채우기 →</span>
         </button>
         <button type="button" class="hint-row" data-fill-team="bteam" data-fill-id="b_lead" data-fill-pw="1234">
           <span class="htag b">B팀 팀장</span>
-          <span class="hacc"><span class="acc">한빛체육센터(가상)</span><small>아이디 b_lead · 비번 1234 · 관리자(추가·삭제)</small></span>
+          <span class="hacc"><span class="acc">한빛체육센터(가상)</span><small>아이디 b_lead · 비번 1234 · 관리자(팀장)</small></span>
           <span class="go">채우기 →</span>
         </button>
+        <button type="button" class="hint-row" data-fill-team="master" data-fill-id="master" data-fill-pw="1234">
+          <span class="htag m">총관리자</span>
+          <span class="hacc"><span class="acc">총관리자 (전체 관리)</span><small>아이디 master · 비번 1234 · 전체 관리(팀·승인)</small></span>
+          <span class="go">채우기 →</span>
+        </button>
+        <div id="customHints"></div>
         <p class="hint-mini">일반 팀원 계정으로 보기:
           <button type="button" data-fill-team="jangan" data-fill-id="a_mem1" data-fill-pw="1234">A팀 팀원 a_mem1</button>
           <button type="button" data-fill-team="bteam" data-fill-id="b_mem1" data-fill-pw="1234">B팀 팀원 b_mem1</button>
         </p>
+        <p class="hint-mini">회원가입으로 만든 계정은 승인 전까지 「승인 대기」 화면만 보이고, 총관리자·담당자가 승인한 뒤 로그인됩니다.</p>
       </div>
     </form>
   </div>
   <p class="login-foot">수원도시공사 업무챙김판 teamTracker · 팀별 로그인 샘플(가상 데이터) · 기존 실제 판과 데이터에는 영향 없음</p>
+</section>
+
+
+<!-- ①-b 회원가입 화면 -->
+<section id="signupView" hidden aria-label="회원가입">
+  <div class="login-wrap">
+    <div class="hero-side">
+      <div class="mark-row">
+        <span class="mk" role="img" aria-label="수원도시공사"></span>
+        <span class="who"><b>수원도시공사 업무챙김판</b>팀별 로그인 샘플 · 회원가입</span>
+      </div>
+      <h1>회원가입 <span>→ 승인 → 로그인</span></h1>
+      <p class="lead">이름·이메일·비밀번호와 소속 희망 팀을 적어 가입을 신청합니다.<br>신청하면 바로 업무판이 열리지 않고 <b>「승인 대기」</b> 화면이 먼저 뜹니다.</p>
+      <div class="flow-cap">회원가입 → 승인 → 로그인 흐름</div>
+      <div class="flow-strip" aria-label="회원가입 흐름">
+        <span class="flow-step"><b>1</b><span><b>회원가입 신청</b>이름·이메일·비번·희망 팀</span></span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-step"><b>2</b><span><b>승인 대기 화면</b>아직 판이 열리지 않음</span></span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-step"><b>3</b><span><b>관리자 승인</b>총관리자 또는 해당 팀 담당자</span></span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-step"><b>4</b><span><b>로그인</b>정해진 팀의 업무판으로</span></span>
+      </div>
+      <ul class="points">
+        <li><i>1</i><span>가입 신청 → <b>승인 대기</b> 상태 (바로 로그인되지 않음)</span></li>
+        <li><i>2</i><span>총관리자 또는 희망 팀 담당자(팀장)의 「승인 대기 목록」에 나타남</span></li>
+        <li><i>3</i><span>승인되면 <b>팀·역할(팀원 / 팀장·관리자)</b>이 정해지고, 그때부터 로그인 가능</span></li>
+      </ul>
+      <div class="notice">
+        <span aria-hidden="true">⚠️</span>
+        <span><b>샘플 화면입니다.</b> 여기에 적은 이름·이메일·비밀번호는 가상 데이터이며 페이지 메모리에만 머뭅니다(새로고침하면 사라짐). 실제 서비스가 아니고 어디로도 전송하지 않습니다.</span>
+      </div>
+    </div>
+
+    <form class="login-card" id="signupForm" autocomplete="off" novalidate>
+      <h2>회원가입</h2>
+      <p class="sub">가입 신청 → 관리자 승인 → 로그인 순서로 진행됩니다.</p>
+      <label class="f">이름
+        <input name="name" id="suName" type="text" maxlength="12" placeholder="예: 새회원" required>
+      </label>
+      <label class="f">이메일 (로그인 아이디로 사용)
+        <input name="email" id="suEmail" type="email" maxlength="40" placeholder="예: new@sample.kr" required>
+      </label>
+      <div class="two-col">
+        <label class="f">비밀번호
+          <input name="pw" id="suPw" type="password" maxlength="30" placeholder="4자 이상" required>
+        </label>
+        <label class="f">비밀번호 확인
+          <input name="pw2" id="suPw2" type="password" maxlength="30" placeholder="다시 입력" required>
+        </label>
+      </div>
+      <label class="f">소속 희망 팀
+        <select name="team" id="suTeam"></select>
+      </label>
+      <p class="login-err" id="signupErr" role="alert" hidden></p>
+      <button class="big" type="submit">가입 신청하기 <span aria-hidden="true">→</span></button>
+      <p class="signup-link">이미 계정이 있나요? <button type="button" id="btnBackLogin">로그인으로 돌아가기</button></p>
+    </form>
+  </div>
+  <p class="login-foot">수원도시공사 업무챙김판 teamTracker · 회원가입 → 승인 → 로그인 샘플(가상 데이터)</p>
+</section>
+
+<!-- ①-c 승인 대기 화면 -->
+<section id="pendingView" hidden aria-label="승인 대기">
+  <div class="pending-wrap">
+    <div class="mark-row">
+      <span class="mk" role="img" aria-label="수원도시공사"></span>
+      <span class="who"><b>수원도시공사 업무챙김판</b>팀별 로그인 샘플 · 회원가입</span>
+    </div>
+    <div class="pending-card">
+      <div class="pending-ic" aria-hidden="true">⏳</div>
+      <h1 id="pendingTitle">관리자 승인을 기다리는 중</h1>
+      <p class="pending-sub" id="pendingMsg">가입 신청이 접수되었습니다. 관리자 승인이 완료되면 로그인해 업무판에 들어갈 수 있습니다.</p>
+      <div class="pending-steps" aria-label="가입 진행 단계">
+        <span class="pstep done"><b>1</b>가입 신청 완료</span>
+        <span class="parrow" aria-hidden="true">→</span>
+        <span class="pstep now"><b>2</b>관리자 승인 대기</span>
+        <span class="parrow" aria-hidden="true">→</span>
+        <span class="pstep"><b>3</b>승인 후 로그인</span>
+      </div>
+      <div class="pending-info" id="pendingInfo"></div>
+      <div class="pending-note">
+        <b>승인하는 곳</b> — 총관리자(<b>master</b>) 화면의 「회원가입 승인 대기」 또는 해당 팀 담당자(팀장) 화면의 「가입 승인 대기」에서 <b>승인</b>을 누르면 팀과 역할이 정해집니다.<br>
+        승인된 뒤에는 로그인 화면에서 소속 팀을 고르고, 위 이메일·비밀번호로 로그인하세요.
+      </div>
+      <div class="pending-btns">
+        <button class="btn" type="button" id="btnPendingLogin">로그인 화면으로 돌아가기</button>
+        <button class="btn primary" type="button" id="btnPendingSignup">다른 계정으로 회원가입</button>
+      </div>
+    </div>
+  </div>
+  <p class="login-foot">수원도시공사 업무챙김판 teamTracker · 승인 대기 화면(가상 데이터) · 승인 전에는 로그인해도 이 화면이 열립니다</p>
 </section>
 
 <!-- ② 로그인 후 업무판 -->
@@ -348,18 +547,32 @@ dialog::backdrop{background:rgba(15,25,40,.45)}
 
   <div class="app-wrap">
     <div class="iso-banner" id="isoBanner"></div>
-    <section class="hero" id="hero" aria-label="오늘 요약"></section>
-    <div class="grid">
-      <div>
-        <section class="card" id="todayCard" aria-label="오늘의 업무"></section>
-        <section class="card" id="absCard" aria-label="부재 현황"></section>
+    <section class="hero" id="hero" aria-label="요약"></section>
+    <div id="teamPane">
+      <div class="grid">
+        <div>
+          <section class="card" id="todayCard" aria-label="오늘의 업무"></section>
+          <section class="card" id="absCard" aria-label="부재 현황"></section>
+        </div>
+        <div>
+          <section class="card" id="memCard" aria-label="멤버 현황"></section>
+          <section class="card" id="adminCard" aria-label="우리 팀 멤버 관리"></section>
+        </div>
       </div>
-      <div>
-        <section class="card" id="memCard" aria-label="멤버 현황"></section>
-        <section class="card" id="adminCard" aria-label="우리 팀 멤버 관리"></section>
+      <section class="card" id="weekCard" aria-label="주간 일정"></section>
+    </div>
+    <div id="masterPane" hidden>
+      <div class="grid">
+        <div>
+          <section class="card" id="newTeamCard" aria-label="새 팀 추가"></section>
+          <section class="card" id="teamsCard" aria-label="팀 현황"></section>
+        </div>
+        <div>
+          <section class="card" id="approvalCard" aria-label="팀원 등록 승인"></section>
+          <section class="card" id="historyCard" aria-label="최근 처리한 요청" hidden></section>
+        </div>
       </div>
     </div>
-    <section class="card" id="weekCard" aria-label="주간 일정"></section>
   </div>
   <footer class="foot-note" id="appFoot"></footer>
 </section>
@@ -384,6 +597,8 @@ dialog::backdrop{background:rgba(15,25,40,.45)}
    가상 샘플 데이터 — A팀(장안구민회관)과 B팀(한빛체육센터, 가상)은
    멤버·업무·부재·주간 일정이 모두 따로 들어 있습니다. 서로 공유하는
    데이터가 없고, 로그인한 팀의 배열만 화면에 그립니다.
+   · 총관리자(master)는 팀에 속하지 않으며, 새 팀과 담당자(팀장)를
+     지정하고 담당자가 올린 팀원 등록을 승인합니다.
    · 실제 직원 실명·연락처·실제 업무 데이터와 무관합니다.
    · 서버·Supabase 연결 없음. 페이지 안의 메모리에서만 바뀝니다.
    ═════════════════════════════════════════════════════════════════ */
@@ -470,11 +685,20 @@ const TEAMS = {
   }
 };
 
+/* 총관리자(전체 관리) 샘플 계정 — 어떤 팀에도 속하지 않음 */
+const MASTER = { name:'총관리자', loginId:'master', pw:'1234', title:'전체 관리', role:'master' };
+
 /* ── 상태: 팀 데이터는 페이지 메모리에서만 바뀝니다(저장·전송 없음) ── */
 const state = {
-  loginTeam: 'jangan',
-  session: null,                      // { teamKey, memberId }
-  teams: JSON.parse(JSON.stringify(TEAMS))
+  loginTeam: 'jangan',                // 'jangan' | 'bteam' | 'master' | 새 팀 key
+  session: null,                      // { type:'team', teamKey, memberId } | { type:'master' }
+  teams: JSON.parse(JSON.stringify(TEAMS)),
+  master: MASTER,
+  requests: [],                       // 담당자가 올린 팀원 등록 요청 { id, teamKey, name, title, field, by }
+  signups: [],                        // 회원가입 승인 대기 { id, name, email, pw, hopeTeamKey }
+  rejected: [],                       // 반려된 가입 신청 { email, pw }
+  history: [],                        // 처리한 요청(최근 8건)
+  reqSeq: 0, histSeq: 0, teamSeq: 0, signupSeq: 0
 };
 let pendingDelete = null;
 
@@ -488,64 +712,122 @@ function esc(v){
     return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
   });
 }
+function teamsArr(){ return Object.keys(state.teams).map(function(k){ return state.teams[k]; }); }
 function memberOf(team, id){ return team.members.find(function(m){ return m.id === id; }) || null; }
 function avClass(team, id){
   const i = team.members.findIndex(function(m){ return m.id === id; });
   return 'c' + (i < 0 ? 5 : i % 6);
 }
-function ownerLabel(team, ownerId){
-  if (ownerId === 'all') return '전원';
-  const m = memberOf(team, ownerId);
-  return m ? (m.name + ' ' + m.title) : '삭제된 멤버';
-}
 function current(){
   if (!state.session) return null;
+  if (state.session.type === 'master') return { master: true, me: state.master };
   const team = state.teams[state.session.teamKey];
   if (!team) return null;
   const me = team.members.find(function(m){ return m.id === state.session.memberId; });
   if (!me) return null;
-  return { team: team, me: me, isLead: me.role === 'lead' };
+  return { master: false, team: team, me: me, isLead: me.role === 'lead' };
 }
 function toast(msg){
   const box = $('toasts');
+  while (box.children.length >= 3) box.removeChild(box.firstChild);
   const el = document.createElement('div');
   el.className = 'toast';
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(function(){ el.style.opacity = '0'; }, 3400);
-  setTimeout(function(){ el.remove(); }, 3800);
+  setTimeout(function(){ el.style.opacity = '0'; }, 3600);
+  setTimeout(function(){ el.remove(); }, 4000);
 }
 
 /* ═══════════════════ 로그인 화면 ═══════════════════ */
+function renderTeamPick(){
+  const masterOn = state.loginTeam === 'master';
+  $('teamPick').innerHTML = teamsArr().map(function(t){
+    const on = state.loginTeam === t.key;
+    return '<button type="button" class="team-opt' + (on ? ' on' : '') + '" data-team="' + esc(t.key) + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">' +
+      '<span class="ttag">' + esc(t.tag) + '</span><b>' + esc(t.name) + '</b>' +
+      '<small>팀 코드 ' + esc(t.code) + ' · 샘플 멤버 ' + t.members.length + '명</small></button>';
+  }).join('') +
+  '<button type="button" class="team-opt wide master' + (masterOn ? ' on' : '') + '" data-team="master" role="radio" aria-checked="' + (masterOn ? 'true' : 'false') + '">' +
+    '<span class="ttag m">총관리자</span><b>총관리자 (전체 관리)</b>' +
+    '<small>팀에 속하지 않는 운영 계정 · 새 팀 추가 · 담당자(팀장) 지정 · 팀원 등록 승인</small></button>';
+}
 function syncTeamPick(){
-  document.querySelectorAll('.team-opt').forEach(function(btn){
+  document.querySelectorAll('#teamPick .team-opt').forEach(function(btn){
     const on = btn.dataset.team === state.loginTeam;
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-checked', on ? 'true' : 'false');
   });
 }
+function renderCustomHints(){
+  const box = $('customHints');
+  if (!box) return;
+  const custom = teamsArr().filter(function(t){ return t.custom; });
+  box.innerHTML = custom.map(function(t){
+    const lead = t.members.find(function(m){ return m.role === 'lead'; });
+    if (!lead) return '';
+    return '<button type="button" class="hint-row" data-fill-team="' + esc(t.key) + '" data-fill-id="' + esc(lead.loginId) + '" data-fill-pw="' + esc(lead.pw) + '">' +
+      '<span class="htag m2">' + esc(t.tag) + ' 담당자</span>' +
+      '<span class="hacc"><span class="acc">' + esc(t.name) + '</span><small>아이디 ' + esc(lead.loginId) + ' · 비번 ' + esc(lead.pw) + ' · ' + esc(lead.name) + ' (관리자)</small></span>' +
+      '<span class="go">채우기 →</span></button>';
+  }).join('');
+}
+
 function handleLogin(e){
   if (e) e.preventDefault();
   const errEl = $('loginErr');
   const id = $('loginId').value.trim();
   const pw = $('loginPw').value;
-  if (!state.loginTeam || !state.teams[state.loginTeam]) {
+  if (!state.loginTeam) {
     errEl.textContent = '팀을 먼저 선택해 주세요.'; errEl.hidden = false; return;
   }
   if (!id || !pw) {
     errEl.textContent = '아이디와 비밀번호를 모두 입력해 주세요.'; errEl.hidden = false; return;
   }
+  /* 회원가입 승인 대기 · 반려 계정 확인 */
+  const emailLc = id.toLowerCase();
+  const pendingMatch = state.signups.find(function(sg){ return sg.email === emailLc && sg.pw === pw; });
+  if (pendingMatch) { showPending(pendingMatch, true); return; }
+  if (state.signups.some(function(sg){ return sg.email === emailLc; })) {
+    errEl.textContent = '회원가입 승인 대기 중인 이메일입니다. 비밀번호를 확인해 주세요.';
+    errEl.hidden = false; return;
+  }
+  if (state.rejected.some(function(r){ return r.email === emailLc && r.pw === pw; })) {
+    errEl.textContent = '가입 신청이 반려되었습니다. 회원가입에서 다시 신청해 주세요.';
+    errEl.hidden = false; return;
+  }
+  if (state.loginTeam === 'master') {
+    if (id.toLowerCase() === state.master.loginId && pw === state.master.pw) {
+      errEl.hidden = true;
+      state.session = { type: 'master' };
+      $('loginPw').value = '';
+      showApp();
+      return;
+    }
+    const anyTeam = teamsArr().find(function(t){
+      return t.members.some(function(x){ return x.loginId.toLowerCase() === id.toLowerCase(); });
+    });
+    if (anyTeam) errEl.textContent = '이 계정은 ' + anyTeam.tag + '(' + anyTeam.name + ') 팀 소속입니다. 로그인 화면에서 그 팀을 선택해 로그인하세요.';
+    else if (id.toLowerCase() === state.master.loginId) errEl.textContent = '총관리자 비밀번호가 맞지 않습니다. (샘플 공통 비밀번호: 1234)';
+    else errEl.textContent = '총관리자 계정이 아닙니다. 테스트 계정 힌트의 총관리자(master / 1234)를 눌러 보세요.';
+    errEl.hidden = false;
+    return;
+  }
   const team = state.teams[state.loginTeam];
+  if (!team) {
+    errEl.textContent = '팀을 먼저 선택해 주세요.'; errEl.hidden = false; return;
+  }
+  if (id.toLowerCase() === state.master.loginId) {
+    errEl.textContent = '총관리자 계정입니다. 팀 선택에서 「총관리자」를 고르고 로그인하세요.';
+    errEl.hidden = false; return;
+  }
   const m = team.members.find(function(x){
     return x.loginId.toLowerCase() === id.toLowerCase() && x.pw === pw;
   });
   if (!m) {
-    const otherKey = Object.keys(state.teams).find(function(k){ return k !== state.loginTeam; });
-    const otherTeam = state.teams[otherKey];
-    const inOther = otherTeam && otherTeam.members.find(function(x){
-      return x.loginId.toLowerCase() === id.toLowerCase();
+    const otherTeam = teamsArr().find(function(t){
+      return t.key !== team.key && t.members.some(function(x){ return x.loginId.toLowerCase() === id.toLowerCase(); });
     });
-    if (inOther) {
+    if (otherTeam) {
       errEl.textContent = '이 계정은 ' + otherTeam.tag + '(' + otherTeam.name + ') 소속입니다. 팀을 ' + otherTeam.tag + '으로 바꿔 로그인하세요. (팀 계정은 서로 섞이지 않습니다)';
     } else if (team.members.some(function(x){ return x.loginId.toLowerCase() === id.toLowerCase(); })) {
       errEl.textContent = '비밀번호가 맞지 않습니다. (샘플 공통 비밀번호: 1234)';
@@ -556,30 +838,159 @@ function handleLogin(e){
     return;
   }
   errEl.hidden = true;
-  state.session = { teamKey: state.loginTeam, memberId: m.id };
+  state.session = { type: 'team', teamKey: state.loginTeam, memberId: m.id };
   $('loginPw').value = '';
   showApp();
 }
+
 function showApp(){
-  $('loginView').hidden = true;
-  $('appView').hidden = false;
+  showView('appView');
   renderApp();
-  window.scrollTo(0, 0);
 }
 function logout(){
   state.session = null;
   pendingDelete = null;
   const dlg = $('confirmDlg');
   if (dlg.open) dlg.close();
-  $('appView').hidden = true;
-  $('loginView').hidden = false;
-  $('loginErr').hidden = true;
-  syncTeamPick();
-  window.scrollTo(0, 0);
-  $('loginId').focus();
+  openLogin();
 }
 
-/* ═══════════════════ 로그인 후 업무판 ═══════════════════ */
+/* ═══════════════════ 화면 전환 · 회원가입 → 승인 대기 → 로그인 ═══════════════════ */
+function showView(id){
+  ['loginView', 'signupView', 'pendingView', 'appView'].forEach(function(v){
+    $(v).hidden = (v !== id);
+  });
+  window.scrollTo(0, 0);
+}
+function openLogin(){
+  showView('loginView');
+  renderTeamPick();
+  renderCustomHints();
+  syncTeamPick();
+  $('loginErr').hidden = true;
+  $('loginId').focus();
+}
+function renderSignupTeamOptions(){
+  const sel = $('suTeam');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">총관리자가 지정 (희망 팀 없음)</option>' +
+    teamsArr().map(function(t){
+      return '<option value="' + esc(t.key) + '">' + esc(t.tag) + ' · ' + esc(t.name) + '</option>';
+    }).join('');
+  if (cur && state.teams[cur]) sel.value = cur;
+}
+function openSignup(){
+  renderSignupTeamOptions();
+  $('signupErr').hidden = true;
+  showView('signupView');
+  $('suName').focus();
+}
+function showPending(sg, viaLogin){
+  $('pendingTitle').textContent = '관리자 승인을 기다리는 중';
+  $('pendingMsg').textContent = viaLogin
+    ? '아직 관리자 승인이 완료되지 않았습니다. 승인되어야 업무판에 들어갈 수 있습니다.'
+    : '가입 신청이 접수되었습니다. 관리자 승인이 완료되면 로그인해 업무판에 들어갈 수 있습니다.';
+  const t = sg.hopeTeamKey ? state.teams[sg.hopeTeamKey] : null;
+  $('pendingInfo').innerHTML =
+    '<div class="pi-row"><span class="k">이름</span><span class="v">' + esc(sg.name) + '</span></div>' +
+    '<div class="pi-row"><span class="k">이메일</span><span class="v">' + esc(sg.email) + '</span></div>' +
+    '<div class="pi-row"><span class="k">희망 팀</span><span class="v">' + (t ? esc(t.tag + ' · ' + t.name) : '총관리자가 지정') + '</span></div>' +
+    '<div class="pi-row"><span class="k">현재 상태</span><span class="v"><span class="badge st-wait">승인 대기</span></span></div>';
+  showView('pendingView');
+}
+function handleSignup(e){
+  e.preventDefault();
+  const errEl = $('signupErr');
+  const fd = new FormData(e.target);
+  const name = String(fd.get('name') || '').trim();
+  const email = String(fd.get('email') || '').trim().toLowerCase();
+  const pw = String(fd.get('pw') || '');
+  const pw2 = String(fd.get('pw2') || '');
+  const hope = String(fd.get('team') || '');
+  if (!name) { errEl.textContent = '이름을 입력해 주세요.'; errEl.hidden = false; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = '이메일 형식으로 입력해 주세요. (예: new@sample.kr)'; errEl.hidden = false; return; }
+  if (pw.length < 4) { errEl.textContent = '비밀번호는 4자 이상으로 입력해 주세요.'; errEl.hidden = false; return; }
+  if (pw !== pw2) { errEl.textContent = '비밀번호와 비밀번호 확인이 서로 다릅니다.'; errEl.hidden = false; return; }
+  const active = teamsArr().find(function(t){
+    return t.members.some(function(m){ return m.loginId.toLowerCase() === email; });
+  });
+  if (active) {
+    errEl.textContent = '이미 가입·승인된 이메일입니다. 로그인 화면에서 ' + active.tag + '을(를) 골라 로그인하세요.';
+    errEl.hidden = false; return;
+  }
+  const waiting = state.signups.find(function(s){ return s.email === email; });
+  if (waiting) { showPending(waiting, true); return; }
+  state.rejected = state.rejected.filter(function(r){ return r.email !== email; });
+  state.signupSeq++;
+  const sg = { id: 'sg' + state.signupSeq, name: name, email: email, pw: pw, hopeTeamKey: (hope && state.teams[hope]) ? hope : '' };
+  state.signups.push(sg);
+  e.target.reset();
+  errEl.hidden = true;
+  showPending(sg, false);
+  toast('가입 신청이 접수되었습니다 — 관리자 승인을 기다리는 중입니다.');
+}
+function doApproveSignup(sg, team, role){
+  if (team.members.some(function(m){ return m.loginId.toLowerCase() === sg.email; })) {
+    state.signups = state.signups.filter(function(s){ return s.id !== sg.id; });
+    renderApp();
+    toast('이미 ' + team.tag + '에 같은 이메일 계정이 있어 요청을 닫았습니다.');
+    return;
+  }
+  const isLead = role === 'lead';
+  team.members.push({
+    id: 'u_' + sg.id, loginId: sg.email, pw: sg.pw, name: sg.name,
+    role: isLead ? 'lead' : 'member', title: isLead ? '팀장' : '팀원', field: '신규 가입'
+  });
+  state.signups = state.signups.filter(function(s){ return s.id !== sg.id; });
+  state.history.unshift({
+    name: sg.name, teamLabel: team.tag + ' ' + team.name, result: '승인',
+    detail: '회원가입 · ' + (isLead ? '팀장(관리자)' : '팀원') + ' · ' + sg.email
+  });
+  state.history = state.history.slice(0, 8);
+  state.loginTeam = team.key;
+  renderApp();
+  renderTeamPick();
+  renderCustomHints();
+  syncTeamPick();
+  toast(sg.name + ' 님의 가입을 승인했습니다 — ' + team.tag + '(' + team.name + ') · ' + (isLead ? '팀장(관리자)' : '팀원') + '. 이제 ' + sg.email + ' / ' + sg.pw + '로 로그인할 수 있습니다.');
+}
+function approveSignupByMaster(sgId, teamKey, role){
+  const ctx = current();
+  if (!ctx || !ctx.master) { toast('총관리자만 팀을 지정해 승인할 수 있습니다.'); return; }
+  const sg = state.signups.find(function(s){ return s.id === sgId; });
+  if (!sg) return;
+  const team = state.teams[teamKey];
+  if (!team) { toast('승인할 팀을 선택해 주세요.'); return; }
+  doApproveSignup(sg, team, role);
+}
+function approveSignupByLead(sgId, role){
+  const ctx = current();
+  if (!ctx || ctx.master || !ctx.isLead) { toast('팀장(관리자)만 우리 팀 가입을 승인할 수 있습니다.'); return; }
+  const sg = state.signups.find(function(s){ return s.id === sgId; });
+  if (!sg) return;
+  if (sg.hopeTeamKey !== ctx.team.key) { toast('우리 팀에 가입 신청한 회원만 승인할 수 있습니다.'); return; }
+  doApproveSignup(sg, ctx.team, role);
+}
+function rejectSignup(sgId){
+  const ctx = current();
+  const sg = state.signups.find(function(s){ return s.id === sgId; });
+  if (!sg) return;
+  const canMaster = ctx && ctx.master;
+  const canLead = ctx && !ctx.master && ctx.isLead && sg.hopeTeamKey === ctx.team.key;
+  if (!canMaster && !canLead) { toast('총관리자 또는 해당 팀 담당자만 반려할 수 있습니다.'); return; }
+  state.signups = state.signups.filter(function(s){ return s.id !== sgId; });
+  state.rejected.push({ email: sg.email, pw: sg.pw });
+  const team = sg.hopeTeamKey ? state.teams[sg.hopeTeamKey] : null;
+  state.history.unshift({
+    name: sg.name, teamLabel: team ? (team.tag + ' ' + team.name) : '희망 팀 없음', result: '반려',
+    detail: '회원가입 · ' + sg.email
+  });
+  state.history = state.history.slice(0, 8);
+  renderApp();
+  toast(sg.name + ' 님의 가입 신청을 반려했습니다.');
+}
+
+/* ═══════════════════ 로그인 후: 팀 화면 ═══════════════════ */
 function taskRow(team, t, showDue){
   const owner = memberOf(team, t.ownerId);
   const ownerName = owner ? (owner.name + ' ' + owner.title) : '삭제된 멤버';
@@ -594,19 +1005,15 @@ function taskRow(team, t, showDue){
     '<span class="badge ' + stCls + '">' + esc(t.status) + '</span></li>';
 }
 
-function renderApp(){
-  const ctx = current();
-  if (!ctx) { logout(); return; }
+function renderTeam(ctx){
   const team = ctx.team, me = ctx.me, isLead = ctx.isLead;
 
-  /* 헤더 */
   $('teamChip').textContent = team.tag + ' · ' + team.name;
   $('userChip').innerHTML = esc(me.name) + ' ' + esc(me.title) +
     ' <span class="role-badge ' + (isLead ? 'lead' : 'member') + '">' + (isLead ? '★ 관리자(팀장)' : '팀원') + '</span>';
   $('isoBanner').innerHTML = '<span aria-hidden="true">🔒</span><span><b>' + esc(team.tag) + ' · ' + esc(team.name) +
     '</b> 전용 화면입니다 — 다른 팀의 업무·부재·멤버 데이터는 이 로그인에 표시되지 않습니다.</span>';
 
-  /* 요약 */
   const todayTasks = team.tasks.filter(function(t){ return t.due === TODAY; })
     .sort(function(a, b){ return (a.time || '99:99').localeCompare(b.time || '99:99'); });
   const lateTasks = team.tasks.filter(function(t){ return t.due < TODAY && t.status !== '완료'; });
@@ -688,22 +1095,37 @@ function renderApp(){
     '<div class="card-h"><h3>멤버 현황</h3><span class="cnt">' + team.members.length + '명</span>' +
     '<span class="note">' + esc(team.tag) + ' 멤버만 표시</span></div><div class="mem-grid">' + memHtml + '</div>';
 
-  /* 우리 팀 멤버 관리 — 팀장(관리자)만 */
   renderAdmin(team, me, isLead);
-
-  $('appFoot').innerHTML = '<b>샘플 화면</b> · 표시된 팀·멤버·업무·부재·일정은 모두 가상의 샘플 데이터입니다 · ' +
-    '저장·전송 없음(새로고침하면 처음 샘플 상태로) · 외부 연결 없음 · 기존 실제 판과 데이터에는 영향 없음';
 }
 
 function renderAdmin(team, me, isLead){
   if (!isLead) {
     $('adminCard').innerHTML =
       '<div class="card-h"><h3>우리 팀 멤버 관리</h3><span class="lock">🔒 팀장(관리자) 전용</span></div>' +
-      '<div class="lock-box">멤버 <b>추가·삭제</b>는 <b>팀장(관리자)</b>만 할 수 있습니다. 지금은 <b>팀원</b>으로 로그인했습니다.<br>' +
+      '<div class="lock-box">팀원 <b>등록 올리기(추가)</b>와 멤버 <b>삭제</b>는 <b>팀장(관리자)</b>만 할 수 있습니다. 지금은 <b>팀원</b>으로 로그인했습니다.<br>' +
       '팀장 계정 <b>' + esc(team.prefix) + '_lead</b> / 1234 로 로그인하면 이 자리에서 ' + esc(team.tag) +
-      ' 멤버를 추가·삭제할 수 있습니다. <br>(다른 팀 멤버는 이 화면에 보이지 않습니다.)</div>';
+      ' 팀원 등록을 올리고 멤버를 관리할 수 있습니다.<br>(다른 팀 멤버는 이 화면에 보이지 않습니다.)</div>';
     return;
   }
+  const pend = state.requests.filter(function(r){ return r.teamKey === team.key; });
+  const sgHere = state.signups.filter(function(s){ return s.hopeTeamKey === team.key; });
+  const sgRows = sgHere.length
+    ? sgHere.map(function(sg){
+        return '<div class="pend" data-sg-row="' + esc(sg.id) + '">' +
+          '<div class="pend-b"><b>' + esc(sg.name) + '</b> <span class="badge st-wait">승인 대기</span>' +
+          '<div class="req-m">' + esc(sg.email) + ' · 희망 팀 ' + esc(team.tag) + '</div>' +
+          '<div class="sg-controls"><select data-sg-role aria-label="역할"><option value="member">팀원</option><option value="lead">팀장(관리자)</option></select></div></div>' +
+          '<span class="req-acts"><button class="btn sm primary" type="button" data-approve-signup="' + esc(sg.id) + '">승인</button><button class="btn sm danger" type="button" data-reject-signup="' + esc(sg.id) + '">반려</button></span></div>';
+      }).join('')
+    : '<p class="empty">우리 팀에 가입 신청한 회원이 없습니다. 로그인 화면의 「회원가입」에서 희망 팀을 ' + esc(team.tag) + '로 골라 신청해 보세요.</p>';
+  const pendHtml = pend.length
+    ? pend.map(function(r){
+        return '<div class="pend"><div class="pend-b"><b>' + esc(r.name) + '</b> <span class="mtitle">' + esc(r.title) + '</span> ' +
+          '<span class="badge st-wait">총관리자 승인 대기</span>' +
+          '<div class="req-m">' + esc(r.field) + ' · 올린 사람 ' + esc(r.by) + '</div></div>' +
+          '<button class="btn sm" type="button" data-withdraw="' + esc(r.id) + '">요청 취소</button></div>';
+      }).join('')
+    : '<p class="empty">승인 대기 중인 등록 요청이 없습니다. 아래에서 팀원 이름을 적어 「팀원 등록 올리기」를 눌러 보세요.</p>';
   const rows = team.members.map(function(m){
     const isMe = m.id === me.id;
     return '<div class="mrow" data-member-row="' + esc(m.id) + '">' +
@@ -720,47 +1142,145 @@ function renderAdmin(team, me, isLead){
   $('adminCard').innerHTML =
     '<div class="card-h"><h3>우리 팀 멤버 관리</h3><span class="cnt">' + team.members.length + '명</span>' +
     '<span class="role-badge lead">★ 관리자(팀장)만</span></div>' +
-    '<p class="hint-txt">' + esc(team.tag) + '(' + esc(team.name) + ') 멤버만 추가·삭제할 수 있습니다. 다른 팀 멤버는 여기에 보이지 않습니다. ' +
-    '변경은 이 화면에서만 유지되고 새로고침하면 처음 샘플 상태로 돌아갑니다.</p>' +
+    '<p class="hint-txt">팀원 <b>등록을 올리면</b> 총관리자가 승인한 뒤 ' + esc(team.tag) + ' 멤버가 됩니다. 우리 팀을 희망한 <b>회원가입 신청</b>도 여기서 승인할 수 있습니다. 멤버 삭제는 팀장이 바로 할 수 있습니다. 다른 팀 멤버는 여기에 보이지 않습니다.</p>' +
     '<form id="addMemberForm" class="add-form" autocomplete="off">' +
-      '<label class="f">이름<input name="name" id="addName" type="text" maxlength="12" placeholder="예: 새멤버" required></label>' +
+      '<label class="f">팀원 이름<input name="name" id="addName" type="text" maxlength="12" placeholder="예: 새팀원" required></label>' +
       '<label class="f">직급<select name="title" id="addTitle"><option>주임</option><option>대리</option><option>과장</option><option>실무원</option></select></label>' +
       '<label class="f">담당 분야<input name="field" id="addField" type="text" maxlength="20" placeholder="예: 문화강좌"></label>' +
-      '<button class="btn primary" type="submit">＋ 멤버 추가</button>' +
+      '<button class="btn primary" type="submit">＋ 팀원 등록 올리기</button>' +
     '</form>' +
+    '<div class="subhead">승인 대기 중인 팀원 등록 <span class="cnt">' + pend.length + '건</span></div>' +
+    '<div id="pendingList">' + pendHtml + '</div>' +
+    '<div class="subhead">가입 승인 대기 (우리 팀 희망) <span class="cnt">' + sgHere.length + '건</span></div>' +
+    '<div id="signupApproveList">' + sgRows + '</div>' +
+    '<div class="subhead">' + esc(team.tag) + ' 멤버 <span class="cnt">' + team.members.length + '명</span></div>' +
     '<div class="members-list" id="adminMemberList">' + rows + '</div>' +
-    '<p class="member-only-note">※ 추가한 멤버는 자동으로 팀원(일반) 권한이며, 아이디는 ' + esc(team.prefix) + '_new번호 / 비밀번호 1234로 만들어집니다. 이 화면에서 로그아웃 후 그 아이디로 로그인해 볼 수 있습니다.</p>';
+    '<p class="member-only-note">※ 총관리자가 승인하면 아이디 ' + esc(team.prefix) + '_new번호 / 비밀번호 1234로 이 팀 멤버가 됩니다. 변경은 이 화면에서만 유지되고 새로고침하면 처음 샘플 상태로 돌아갑니다.</p>';
 }
 
-/* ═══════════════════ 이벤트 ═══════════════════ */
-$('loginForm').addEventListener('submit', handleLogin);
+/* ═══════════════════ 로그인 후: 총관리자 화면 ═══════════════════ */
+function renderMaster(ctx){
+  const teams = teamsArr();
+  const totalMembers = teams.reduce(function(a, t){ return a + t.members.length; }, 0);
+  const todayAbs = teams.reduce(function(a, t){
+    return a + t.absences.filter(function(x){ return (x.date || '').indexOf(TODAY) >= 0; }).length;
+  }, 0);
+  const pendReq = state.requests.length;
+  const pendSg = state.signups.length;
+  const pend = pendReq + pendSg;
 
-document.querySelectorAll('.team-opt').forEach(function(btn){
-  btn.addEventListener('click', function(){
-    state.loginTeam = btn.dataset.team;
-    syncTeamPick();
-    $('loginErr').hidden = true;
-  });
-});
+  $('teamChip').textContent = '총관리자 · 전체 관리';
+  $('userChip').innerHTML = esc(ctx.me.name) + ' <span class="role-badge master">★ 총관리자</span>';
+  $('isoBanner').innerHTML = '<span aria-hidden="true">🔓</span><span><b>총관리자 화면</b> — 새 팀을 만들고 담당자(팀장)를 지정하며, 담당자가 올린 팀원 등록을 승인합니다. 각 팀의 업무·부재는 그 팀 로그인에서만 보입니다.</span>';
 
-document.querySelectorAll('[data-fill-id]').forEach(function(btn){
-  btn.addEventListener('click', function(){
-    state.loginTeam = btn.dataset.fillTeam;
-    syncTeamPick();
-    $('loginId').value = btn.dataset.fillId;
-    $('loginPw').value = btn.dataset.fillPw;
-    $('loginErr').hidden = true;
-    $('loginId').focus();
-  });
-});
+  $('hero').innerHTML =
+    '<div><div class="greet">' + TODAY_LABEL + ' · 샘플 기준일</div>' +
+    '<h2>총관리자님, 등록된 팀은 <b>' + teams.length + '개</b>' + (pend ? ', 승인 대기 요청은 <b>' + pend + '건</b>입니다' : ', 승인 대기 중인 요청은 없습니다') + '</h2>' +
+    '<p>총관리자 계정 ' + esc(ctx.me.loginId) + ' · 새 팀 추가 · 담당자(팀장) 지정 · 팀원 등록 승인</p></div>' +
+    '<div class="stats">' +
+      '<div class="stat"><b>' + teams.length + '</b><span>전체 팀</span></div>' +
+      '<div class="stat"><b>' + totalMembers + '</b><span>전체 멤버</span></div>' +
+      '<div class="stat' + (pend ? ' red' : '') + '"><b>' + pend + '</b><span>승인 대기</span></div>' +
+      '<div class="stat"><b>' + todayAbs + '</b><span>오늘 부재</span></div>' +
+    '</div>';
 
-$('btnLogout').addEventListener('click', logout);
+  /* 새 팀 추가 · 담당자 지정 */
+  $('newTeamCard').innerHTML =
+    '<div class="card-h"><h3>새 팀 추가 · 담당자(팀장) 지정</h3><span class="cnt">총관리자</span></div>' +
+    '<p class="hint-txt">팀 이름과 담당자(팀장, 관리자)를 정하면 새 팀이 바로 만들어집니다. 담당자는 그 팀으로 로그인해 자기 팀원 등록을 올릴 수 있습니다.</p>' +
+    '<form id="newTeamForm" class="team-form" autocomplete="off">' +
+      '<label class="f">새 팀 이름<input name="teamName" id="newTeamName" type="text" maxlength="20" placeholder="예: ○○문화원" required></label>' +
+      '<label class="f">담당자(팀장) 이름<input name="leadName" id="newLeadName" type="text" maxlength="12" placeholder="예: 새팀장" required></label>' +
+      '<label class="f">담당자 아이디<input name="leadId" id="newLeadId" type="text" maxlength="16" placeholder="비우면 자동 (c_lead)"></label>' +
+      '<button class="btn primary" type="submit">＋ 새 팀 · 담당자 지정</button>' +
+    '</form>' +
+    '<p class="member-only-note">※ 새 팀은 담당자 1명으로 시작합니다. 팀 태그(C팀, D팀…)·팀 코드·담당자 아이디(비우면 c_lead)는 자동이며, 비밀번호는 샘플 공통 1234입니다.</p>';
 
-$('adminCard').addEventListener('submit', function(e){
-  if (!e.target || e.target.id !== 'addMemberForm') return;
+  /* 팀 현황 */
+  $('teamsCard').innerHTML =
+    '<div class="card-h"><h3>팀 현황</h3><span class="cnt">' + teams.length + '개 팀</span><span class="note">총관리자만 보는 전체 현황</span></div>' +
+    teams.map(function(t){
+      const lead = t.members.find(function(m){ return m.role === 'lead'; });
+      const tp = state.requests.filter(function(r){ return r.teamKey === t.key; }).length;
+      return '<div class="team-row" data-team-row="' + esc(t.key) + '">' +
+        '<div class="team-row-h"><span class="ttag">' + esc(t.tag) + '</span><b>' + esc(t.name) + '</b>' +
+          '<span class="tcode">' + esc(t.code) + '</span>' +
+          (tp ? '<span class="badge st-wait">승인 대기 ' + tp + '</span>' : '') + '</div>' +
+        '<div class="team-row-m">담당자(팀장): <b>' + esc(lead ? lead.name : '미지정') + '</b>' +
+          (lead ? ' (아이디 ' + esc(lead.loginId) + ' / 1234)' : '') + ' · 멤버 ' + t.members.length + '명</div>' +
+        '<div class="chips">' + t.members.map(function(m){
+          return '<span class="chip' + (m.role === 'lead' ? ' lead' : '') + '">' + esc(m.name) + (m.role === 'lead' ? ' · 관리자' : '') + '</span>';
+        }).join('') + '</div></div>';
+    }).join('');
+
+  /* 승인 대기 목록: 회원가입 + 담당자가 올린 팀원 등록 */
+  const sgRows = state.signups.map(function(sg){
+    const hope = (sg.hopeTeamKey && state.teams[sg.hopeTeamKey]) ? sg.hopeTeamKey : (teams[0] ? teams[0].key : '');
+    const teamOpts = teams.map(function(t){
+      return '<option value="' + esc(t.key) + '"' + (t.key === hope ? ' selected' : '') + '>' + esc(t.tag + ' · ' + t.name) + '</option>';
+    }).join('');
+    const ht = sg.hopeTeamKey && state.teams[sg.hopeTeamKey] ? state.teams[sg.hopeTeamKey] : null;
+    return '<div class="req" data-sg-row="' + esc(sg.id) + '">' +
+      '<span class="ttag-inline" style="background:var(--purple)">가입</span>' +
+      '<div class="req-b"><div><b>' + esc(sg.name) + '</b> <span class="badge st-wait">승인 대기</span></div>' +
+      '<div class="req-m">' + esc(sg.email) + ' · 희망 팀 ' + (ht ? esc(ht.tag + ' ' + ht.name) : '총관리자 지정') + '</div>' +
+      '<div class="sg-controls"><select data-sg-team aria-label="승인할 팀">' + teamOpts + '</select>' +
+      '<select data-sg-role aria-label="역할"><option value="member">팀원</option><option value="lead">팀장(관리자)</option></select></div></div>' +
+      '<span class="req-acts"><button class="btn sm primary" type="button" data-approve-signup="' + esc(sg.id) + '">승인</button><button class="btn sm danger" type="button" data-reject-signup="' + esc(sg.id) + '">반려</button></span></div>';
+  }).join('');
+  const reqRows = state.requests.map(function(r){
+    const team = state.teams[r.teamKey];
+    return '<div class="req" data-req-row="' + esc(r.id) + '">' +
+      '<span class="ttag-inline">' + esc(team ? team.tag : '?') + '</span>' +
+      '<div class="req-b"><div><b>' + esc(r.name) + '</b> <span class="mtitle">' + esc(r.title) + '</span> ' +
+        '<span class="badge st-wait">승인 대기</span></div>' +
+      '<div class="req-m">' + esc(team ? team.name : '알 수 없는 팀') + ' · 분야 ' + esc(r.field) + ' · 올린 사람 ' + esc(r.by) + '</div></div>' +
+      '<span class="req-acts"><button class="btn sm primary" type="button" data-approve="' + esc(r.id) + '">승인</button><button class="btn sm danger" type="button" data-reject="' + esc(r.id) + '">반려</button></span></div>';
+  }).join('');
+  $('approvalCard').innerHTML =
+    '<div class="card-h"><h3>승인 대기 목록</h3><span class="cnt">대기 ' + pend + '건</span><span class="note">회원가입 + 담당자 등록 요청</span></div>' +
+    '<p class="hint-txt">회원가입 신청과 담당자(팀장)가 올린 팀원 등록이 여기에 모입니다. 승인하면 팀·역할이 정해지고, 그때부터 그 사람이 로그인해 그 팀 업무판에 들어갈 수 있습니다.</p>' +
+    '<div class="subhead">회원가입 승인 대기 <span class="cnt">' + pendSg + '건</span></div>' +
+    (sgRows || '<p class="empty">승인 대기 중인 회원가입 신청이 없습니다. 로그인 화면의 「회원가입」으로 신청해 보세요.</p>') +
+    '<div class="subhead">담당자가 올린 팀원 등록 <span class="cnt">' + pendReq + '건</span></div>' +
+    (reqRows || '<p class="empty">승인 대기 중인 팀원 등록 요청이 없습니다. 담당자 계정(예: a_lead)으로 로그인해 「팀원 등록 올리기」를 해 보세요.</p>');
+
+  /* 최근 처리 */
+  const histCard = $('historyCard');
+  if (state.history.length) {
+    histCard.hidden = false;
+    histCard.innerHTML = '<div class="card-h"><h3>최근 처리한 요청</h3><span class="cnt">' + state.history.length + '건</span></div>' +
+      state.history.map(function(h){
+        return '<div class="hist"><span class="badge ' + (h.result === '승인' ? 'st-done' : 'st-late') + '">' + esc(h.result) + '</span>' +
+          '<span><b>' + esc(h.name) + '</b> · ' + esc(h.teamLabel) + ' · ' + esc(h.detail) + '</span></div>';
+      }).join('');
+  } else {
+    histCard.hidden = true;
+    histCard.innerHTML = '';
+  }
+}
+
+function renderApp(){
+  const ctx = current();
+  if (!ctx) { logout(); return; }
+  if (ctx.master) {
+    $('teamPane').hidden = true;
+    $('masterPane').hidden = false;
+    renderMaster(ctx);
+  } else {
+    $('teamPane').hidden = false;
+    $('masterPane').hidden = true;
+    renderTeam(ctx);
+  }
+  $('appFoot').innerHTML = '<b>샘플 화면</b> · 표시된 팀·멤버·업무·부재·일정은 모두 가상의 샘플 데이터입니다 · ' +
+    '저장·전송 없음(새로고침하면 처음 샘플 상태로) · 외부 연결 없음 · 기존 실제 판과 데이터에는 영향 없음';
+}
+
+/* ═══════════════════ 동작: 팀원 등록 요청 · 승인 ═══════════════════ */
+function handleAddRequest(e){
   e.preventDefault();
   const ctx = current();
-  if (!ctx || !ctx.isLead) { toast('멤버 관리 권한이 없습니다. (팀장 전용)'); return; }
+  if (!ctx || ctx.master || !ctx.isLead) { toast('팀장(관리자)만 팀원 등록을 올릴 수 있습니다.'); return; }
   const team = ctx.team;
   const fd = new FormData(e.target);
   const name = String(fd.get('name') || '').trim();
@@ -768,7 +1288,40 @@ $('adminCard').addEventListener('submit', function(e){
   const field = String(fd.get('field') || '').trim() || '미지정';
   if (!name) { toast('이름을 입력해 주세요.'); return; }
   if (team.members.some(function(m){ return m.name === name; })) {
-    toast('이미 ' + team.tag + '에 같은 이름의 멤버가 있습니다.');
+    toast('이미 ' + team.tag + '에 같은 이름의 멤버가 있습니다.'); return;
+  }
+  if (state.requests.some(function(r){ return r.teamKey === team.key && r.name === name; })) {
+    toast('이미 총관리자 승인을 기다리는 같은 이름의 요청이 있습니다.'); return;
+  }
+  state.reqSeq++;
+  state.requests.push({ id:'req' + state.reqSeq, teamKey: team.key, name: name, title: title, field: field, by: ctx.me.name + ' ' + ctx.me.title });
+  renderApp();
+  toast(name + ' 팀원 등록을 총관리자에게 올렸습니다. 총관리자가 승인하면 ' + team.tag + ' 멤버가 됩니다.');
+}
+
+function withdrawRequest(id){
+  const ctx = current();
+  if (!ctx || ctx.master || !ctx.isLead) { toast('팀장(관리자)만 요청을 취소할 수 있습니다.'); return; }
+  const r = state.requests.find(function(x){ return x.id === id; });
+  if (!r || r.teamKey !== ctx.team.key) { toast('우리 팀의 요청만 취소할 수 있습니다.'); return; }
+  state.requests = state.requests.filter(function(x){ return x.id !== id; });
+  renderApp();
+  toast(r.name + ' 팀원 등록 요청을 취소했습니다.');
+}
+
+function approveRequest(id){
+  const ctx = current();
+  if (!ctx || !ctx.master) { toast('총관리자만 승인할 수 있습니다.'); return; }
+  const r = state.requests.find(function(x){ return x.id === id; });
+  if (!r) return;
+  const team = state.teams[r.teamKey];
+  if (!team) { state.requests = state.requests.filter(function(x){ return x.id !== id; }); renderApp(); return; }
+  if (team.members.some(function(m){ return m.name === r.name; })) {
+    state.requests = state.requests.filter(function(x){ return x.id !== id; });
+    state.history.unshift({ name:r.name, teamLabel: team.tag + ' ' + team.name, result:'반려', detail:'이미 같은 이름의 멤버가 있음' });
+    state.history = state.history.slice(0, 8);
+    renderApp();
+    toast('이미 ' + team.tag + '에 같은 이름의 멤버가 있어 요청을 닫았습니다.');
     return;
   }
   let n = (team.seq || 0) + 1;
@@ -777,17 +1330,69 @@ $('adminCard').addEventListener('submit', function(e){
     n++; loginId = team.prefix + '_new' + n;
   }
   team.seq = n;
-  team.members.push({ id: loginId, loginId: loginId, pw: '1234', name: name, role: 'member', title: title, field: field });
+  team.members.push({ id:loginId, loginId:loginId, pw:'1234', name:r.name, role:'member', title:r.title, field:r.field });
+  state.requests = state.requests.filter(function(x){ return x.id !== id; });
+  state.history.unshift({ name:r.name, teamLabel: team.tag + ' ' + team.name, result:'승인', detail:'아이디 ' + loginId + ' / 1234' });
+  state.history = state.history.slice(0, 8);
   renderApp();
-  toast(name + ' 멤버를 ' + team.tag + '(' + team.name + ')에 추가했습니다. 로그인 아이디 ' + loginId + ' / 비밀번호 1234');
-});
+  toast(r.name + ' 팀원을 ' + team.tag + '(' + team.name + ') 멤버로 승인했습니다. 로그인 아이디 ' + loginId + ' / 비밀번호 1234');
+}
 
-$('adminCard').addEventListener('click', function(e){
-  const btn = e.target.closest ? e.target.closest('[data-del]') : null;
-  if (!btn) return;
+function rejectRequest(id){
   const ctx = current();
-  if (!ctx || !ctx.isLead) { toast('팀장(관리자)만 멤버를 삭제할 수 있습니다.'); return; }
-  const m = memberOf(ctx.team, btn.dataset.del);
+  if (!ctx || !ctx.master) { toast('총관리자만 반려할 수 있습니다.'); return; }
+  const r = state.requests.find(function(x){ return x.id === id; });
+  if (!r) return;
+  const team = state.teams[r.teamKey];
+  state.requests = state.requests.filter(function(x){ return x.id !== id; });
+  state.history.unshift({ name:r.name, teamLabel: team ? (team.tag + ' ' + team.name) : '알 수 없는 팀', result:'반려', detail:'담당자 재요청 필요' });
+  state.history = state.history.slice(0, 8);
+  renderApp();
+  toast(r.name + ' 님의 ' + (team ? team.tag : '') + ' 등록 요청을 반려했습니다.');
+}
+
+function handleNewTeam(e){
+  e.preventDefault();
+  const ctx = current();
+  if (!ctx || !ctx.master) { toast('총관리자만 새 팀을 만들 수 있습니다.'); return; }
+  const fd = new FormData(e.target);
+  const name = String(fd.get('teamName') || '').trim();
+  const leadName = String(fd.get('leadName') || '').trim();
+  const leadIdInput = String(fd.get('leadId') || '').trim().toLowerCase();
+  if (!name) { toast('새 팀 이름을 입력해 주세요.'); return; }
+  if (!leadName) { toast('담당자(팀장) 이름을 입력해 주세요.'); return; }
+  const exists = teamsArr().find(function(t){ return t.name === name; });
+  if (exists) { toast('같은 이름의 팀이 이미 있습니다: ' + exists.tag + ' ' + exists.name); return; }
+  state.teamSeq++;
+  const idx = state.teamSeq;
+  const letter = String.fromCharCode(65 + 1 + idx);   // 첫 새 팀 = C (idx 1 → C)
+  const prefix = letter.toLowerCase();
+  const key = 'custom_' + idx;
+  const tag = letter + '팀';
+  const code = letter + '-' + ((idx + 2) * 100 + 1);  // C-301, D-401 …
+  const leadId = leadIdInput || (prefix + '_lead');
+  if (!/^[a-z0-9_]{3,20}$/.test(leadId)) { toast('담당자 아이디는 영문 소문자·숫자·밑줄 3~20자로 입력해 주세요. (예: c_lead)'); return; }
+  if (leadId === 'master') { toast('master는 총관리자 계정이라 담당자 아이디로 쓸 수 없습니다.'); return; }
+  const allIds = teamsArr().reduce(function(a, t){ return a.concat(t.members.map(function(m){ return m.loginId.toLowerCase(); })); }, []);
+  if (allIds.indexOf(leadId) >= 0) { toast('다른 팀에 이미 같은 아이디가 있습니다. 다른 아이디를 입력해 주세요.'); return; }
+
+  state.teams[key] = {
+    key: key, custom: true, tag: tag, prefix: prefix, seq: 0, name: name, org: name + ' (가상 팀)', code: code,
+    members: [ { id: leadId, loginId: leadId, pw: '1234', name: leadName, role: 'lead', title: '팀장', field: '운영 총괄' } ],
+    tasks: [], absences: [], week: {}
+  };
+  state.loginTeam = key;   // 로그아웃하면 새 팀이 선택되어 있도록
+  renderApp();
+  renderTeamPick();
+  renderCustomHints();
+  syncTeamPick();
+  toast(tag + ' ' + name + '을(를) 만들고 담당자 ' + leadName + '(' + leadId + ' / 1234)을(를) 지정했습니다. 로그아웃 후 이 담당자로 로그인해 팀원 등록을 올려 보세요.');
+}
+
+function askDelete(id){
+  const ctx = current();
+  if (!ctx || ctx.master || !ctx.isLead) { toast('팀장(관리자)만 멤버를 삭제할 수 있습니다.'); return; }
+  const m = ctx.team.members.find(function(x){ return x.id === id; });
   if (!m) return;
   if (m.id === ctx.me.id) { toast('로그인한 본인은 삭제할 수 없습니다.'); return; }
   pendingDelete = m.id;
@@ -796,18 +1401,75 @@ $('adminCard').addEventListener('click', function(e){
     esc(ctx.team.tag) + '(' + esc(ctx.team.name) + ')</b>에서 삭제할까요?<br>' +
     '이 샘플에서는 이 화면에서만 삭제되고, 새로고침하면 처음 샘플 상태로 돌아옵니다.';
   $('confirmDlg').showModal();
+}
+
+/* ═══════════════════ 이벤트 (위임) ═══════════════════ */
+document.addEventListener('click', function(e){
+  const el = e.target instanceof Element ? e.target : null;
+  if (!el) return;
+  const opt = el.closest('#teamPick .team-opt');
+  if (opt) {
+    state.loginTeam = opt.dataset.team;
+    syncTeamPick();
+    $('loginErr').hidden = true;
+    return;
+  }
+  const fill = el.closest('[data-fill-id]');
+  if (fill) {
+    state.loginTeam = fill.dataset.fillTeam;
+    syncTeamPick();
+    $('loginId').value = fill.dataset.fillId;
+    $('loginPw').value = fill.dataset.fillPw;
+    $('loginErr').hidden = true;
+    $('loginId').focus();
+    return;
+  }
+  if (el.closest('#btnLogout')) { logout(); return; }
+  const delBtn = el.closest('[data-del]');
+  if (delBtn) { askDelete(delBtn.dataset.del); return; }
+  const wd = el.closest('[data-withdraw]');
+  if (wd) { withdrawRequest(wd.dataset.withdraw); return; }
+  const ap = el.closest('[data-approve]');
+  if (ap) { approveRequest(ap.dataset.approve); return; }
+  const rj = el.closest('[data-reject]');
+  if (rj) { rejectRequest(rj.dataset.reject); return; }
+  const apSg = el.closest('[data-approve-signup]');
+  if (apSg) {
+    const row = apSg.closest('[data-sg-row]');
+    const roleSel = row ? row.querySelector('[data-sg-role]') : null;
+    const role = roleSel ? roleSel.value : 'member';
+    const ctx = current();
+    if (ctx && ctx.master) {
+      const teamSel = row ? row.querySelector('[data-sg-team]') : null;
+      approveSignupByMaster(apSg.dataset.approveSignup, teamSel ? teamSel.value : '', role);
+    } else {
+      approveSignupByLead(apSg.dataset.approveSignup, role);
+    }
+    return;
+  }
+  const rjSg = el.closest('[data-reject-signup]');
+  if (rjSg) { rejectSignup(rjSg.dataset.rejectSignup); return; }
+  if (el.closest('#btnGoSignup') || el.closest('#btnPendingSignup')) { openSignup(); return; }
+  if (el.closest('#btnBackLogin') || el.closest('#btnPendingLogin')) { openLogin(); return; }
+});
+
+document.addEventListener('submit', function(e){
+  const id = e.target && e.target.id;
+  if (id === 'loginForm') handleLogin(e);
+  else if (id === 'addMemberForm') handleAddRequest(e);
+  else if (id === 'newTeamForm') handleNewTeam(e);
+  else if (id === 'signupForm') handleSignup(e);
 });
 
 $('dlgCancel').addEventListener('click', function(){
   pendingDelete = null;
   $('confirmDlg').close();
 });
-
 $('dlgOk').addEventListener('click', function(){
   const ctx = current();
   let removedName = null;
-  if (ctx && ctx.isLead && pendingDelete && pendingDelete !== ctx.me.id) {
-    const m = memberOf(ctx.team, pendingDelete);
+  if (ctx && !ctx.master && ctx.isLead && pendingDelete && pendingDelete !== ctx.me.id) {
+    const m = ctx.team.members.find(function(x){ return x.id === pendingDelete; });
     if (m) {
       ctx.team.members = ctx.team.members.filter(function(x){ return x.id !== pendingDelete; });
       removedName = m.name;
@@ -818,9 +1480,11 @@ $('dlgOk').addEventListener('click', function(){
   renderApp();
   if (removedName) toast(removedName + ' 멤버를 ' + ctx.team.tag + '에서 삭제했습니다.');
 });
-
 $('confirmDlg').addEventListener('cancel', function(){ pendingDelete = null; });
 
+/* 초기화 */
+renderTeamPick();
+renderCustomHints();
 syncTeamPick();
 })();
 </script>
